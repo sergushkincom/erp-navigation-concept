@@ -14,7 +14,7 @@ export function ErpPrototype() {
   const disagree = tabAndSidebarDisagree(state)
 
   return (
-    <div className="flex h-dvh flex-col bg-background text-foreground">
+    <div className="flex min-h-0 flex-1 flex-col bg-background text-foreground">
       <header className="flex h-12 shrink-0 items-center justify-between border-b border-border px-4">
         <div className="flex items-center gap-2.5 text-sm">
           <span className="flex size-6 items-center justify-center rounded-md bg-primary text-[13px] font-medium text-primary-foreground">
