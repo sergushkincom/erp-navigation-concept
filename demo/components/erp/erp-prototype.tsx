@@ -8,10 +8,12 @@ import { ModeSwitcher } from './mode-switcher'
 import { Narration } from './narration'
 import { Sidebar } from './sidebar'
 import { TabBar } from './tab-bar'
+import { useModeFlip } from './use-mode-flip'
 
 export function ErpPrototype() {
   const [state, dispatch] = useReducer(navReducer, initialNavState)
   const disagree = tabAndSidebarDisagree(state)
+  const shellRef = useModeFlip(state.mode)
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-background text-foreground">
@@ -28,7 +30,7 @@ export function ErpPrototype() {
 
       <Narration text={state.narration} mode={state.mode} />
 
-      <div className="flex min-h-0 flex-1">
+      <div ref={shellRef} className="flex min-h-0 flex-1">
         <Sidebar
           mode={state.mode}
           expanded={state.expanded}

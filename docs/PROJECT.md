@@ -8,3 +8,4 @@ Demo of six navigation layers on one ERP screen. In Concept the active tab is th
 - Amber mark on the tab and the sidebar when they point at different places. Concept never shows it.
 - The inner sidebar eases open and closed with the active tab. Reduced motion snaps it.
 - A new tab grows from zero width. A closed tab shrinks, and the neighbours slide into the gap. Reduced motion skips the animation.
+- Switching Current and Concept plays the layout change. The sidebar, tab bar and content move together, and a tab eases to its new label. Reduced motion snaps.
