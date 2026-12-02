@@ -49,6 +49,7 @@ export function TabBar({ mode, tabs, activeTabId, disagree, onActivate, onClose 
     <div
       role="tablist"
       aria-label="Offene Ansichten"
+      data-flip="tabbar"
       className="flex h-14 shrink-0 items-end overflow-x-auto border-b border-border bg-sidebar pl-6"
     >
       {tabs.length === 0 && (
@@ -61,6 +62,7 @@ export function TabBar({ mode, tabs, activeTabId, disagree, onActivate, onClose 
           return (
             <motion.div
               key={slots[index].key}
+              data-flip-tab={slots[index].key}
               // The shell's width is the layout change, so neighbours in the flex row slide.
               // The tab inside stays at its real size and is clipped, instead of squashing its label.
               initial={reduceMotion ? false : { width: 0, opacity: 0 }}
