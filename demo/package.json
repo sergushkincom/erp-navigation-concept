@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test lib/erp/navigation.test.ts lib/erp/tab-slots.test.ts"
+    "test": "tsx --test lib/erp/navigation.test.ts lib/erp/tab-slots.test.ts lib/erp/command-palette.test.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",

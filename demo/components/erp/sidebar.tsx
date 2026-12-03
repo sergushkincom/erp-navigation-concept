@@ -69,6 +69,7 @@ type Props = {
   onClickModule: (moduleId: string) => void
   onClickChevron: (moduleId: string) => void
   onClickItem: (itemId: string) => void
+  onOpenPalette: () => void
 }
 
 export function Sidebar({
@@ -81,6 +82,7 @@ export function Sidebar({
   onClickModule,
   onClickChevron,
   onClickItem,
+  onOpenPalette,
 }: Props) {
   const showCollapseControl = mode === 'current'
   const showDisagreement = mode === 'current' && disagree
@@ -160,16 +162,20 @@ export function Sidebar({
           style={{ transform: `translate(${box.left}px, ${box.top}px)`, width: box.width, height: box.height }}
         />
       )}
-      {/* Search field */}
+      {/* Opens the same jump palette as ⌘K. */}
       <div className="flex items-center gap-2 px-4 pb-1 pt-4">
-        <label className="flex h-9 flex-1 items-center gap-2 rounded-lg px-2 text-sm text-muted-foreground">
-          <Search className="size-4" aria-hidden="true" />
-          <input
-            type="search"
-            placeholder="Suchen"
-            className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground"
-          />
-        </label>
+        <button
+          type="button"
+          onClick={onOpenPalette}
+          aria-keyshortcuts="Meta+K Control+K"
+          className="flex h-9 w-full items-center gap-2 rounded-lg px-2 text-left text-sm text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground"
+        >
+          <Search className="size-4 shrink-0" aria-hidden="true" />
+          <span className="min-w-0 flex-1 truncate">Suchen</span>
+          <kbd className="rounded border border-sidebar-border bg-card px-1.5 py-px text-[10px] font-medium text-muted-foreground">
+            ⌘K
+          </kbd>
+        </button>
       </div>
 
       <ul className="relative z-10 flex flex-col gap-0.5 p-2">
