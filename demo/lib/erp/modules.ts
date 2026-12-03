@@ -165,6 +165,16 @@ function findItem(itemId: string): NavModule | NavItem | undefined {
   return undefined
 }
 
+export function hasItem(itemId: string): boolean {
+  return findItem(itemId) != null
+}
+
+/** Unwired prototype rows. They stay visible in the sidebar and do nothing in either mode. */
+export function isItemDisabled(itemId: string): boolean {
+  const item = findItem(itemId)
+  return !!item && 'disabled' in item && item.disabled === true
+}
+
 export function itemLabel(itemId: string): string {
   return findItem(itemId)?.label ?? itemId
 }

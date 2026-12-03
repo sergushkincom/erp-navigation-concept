@@ -1,4 +1,14 @@
-import { MODULES, contentLabelOf, hasInnerSidebar, itemKind, itemLabel, moduleOf, type Mode } from './modules'
+import {
+  MODULES,
+  contentLabelOf,
+  hasInnerSidebar,
+  hasItem,
+  isItemDisabled,
+  itemKind,
+  itemLabel,
+  moduleOf,
+  type Mode,
+} from './modules'
 
 export type Tab = {
   /** Tab id doubles as the nav item id that produced it (leaf module or sub-item). */
@@ -25,6 +35,7 @@ export type NavAction =
   | { type: 'clickItem'; itemId: string }
   | { type: 'activateTab'; tabId: string }
   | { type: 'closeTab'; tabId: string }
+  | { type: 'jumpTo'; itemId: string }
 
 export const initialNavState: NavState = {
   mode: 'current',
@@ -151,7 +162,23 @@ function applyAction(state: NavState, action: NavAction): NavState {
         : conceptClickChevron(state, action.moduleId)
     case 'clickItem':
       return state.mode === 'current' ? currentClickItem(state, action.itemId) : conceptClickItem(state, action.itemId)
+    case 'jumpTo':
+      return jumpToItem(state, action.itemId)
   }
+}
+
+/**
+ * Command palette. Opens the screen the same way a click would in the active mode,
+ * so Current still swaps a saved view into the active tab and Concept still gives a
+ * record its own tab. A module that would only expand on click still opens its screen,
+ * because choosing it here is a request to go there.
+ */
+function jumpToItem(state: NavState, itemId: string): NavState {
+  if (!hasItem(itemId) || isItemDisabled(itemId)) return state
+  const next = state.mode === 'current' ? currentClickItem(state, itemId) : conceptClickItem(state, itemId)
+  const mod = moduleOf(itemId)
+  if (!mod.children) return next
+  return { ...next, expanded: ensure(next.expanded, mod.id) }
 }
 
 /* ------------------------------------------------------------------ */

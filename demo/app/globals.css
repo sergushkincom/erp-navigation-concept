@@ -197,3 +197,34 @@
     opacity: 1;
   }
 }
+
+/* The jump palette fades in. Reduced motion skips the animation and shows the final state. */
+@media (prefers-reduced-motion: no-preference) {
+  .command-palette-backdrop {
+    animation: command-palette-fade 120ms ease-out;
+  }
+
+  .command-palette-panel {
+    animation: command-palette-pop 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+@keyframes command-palette-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes command-palette-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
