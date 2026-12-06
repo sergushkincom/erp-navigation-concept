@@ -78,20 +78,20 @@ function Bar({ value, max, className }: { value: number; max: number; className?
 
 export function Dashboard() {
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex min-w-0 flex-col gap-5">
       {/* Title row */}
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-4">
           <IconBox icon={LayoutDashboard} />
           <div className="flex flex-col">
             <span className="text-[15px] font-medium text-muted-foreground">Dashboard</span>
-            <button type="button" className="flex items-center gap-2 text-[24px] font-semibold leading-tight text-foreground">
+            <button type="button" className="flex min-w-0 items-center gap-2 text-left text-[24px] font-semibold leading-tight text-foreground">
               Daily Dashboard
               <ChevronDown className="size-5" aria-hidden="true" />
             </button>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 max-md:ml-auto">
           <button type="button" aria-label="Einstellungen" className="flex size-10 items-center justify-center rounded-lg text-foreground hover:bg-secondary">
             <Settings className="size-4" />
           </button>
@@ -102,7 +102,7 @@ export function Dashboard() {
       </div>
 
       {/* KPI cards */}
-      <div className="grid grid-cols-2 gap-5 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
         {KPIS.map((k) => {
           const Icon = k.icon
           return (
@@ -125,7 +125,7 @@ export function Dashboard() {
         <Card className="flex flex-col gap-5 p-6">
           <CardTitle title="Umsatzentwicklung" subtitle="Umsatz der letzten 6 Monate" />
           <Segmented options={['Letzten 6 Monate', 'Ganzes Jahr']} active="Letzten 6 Monate" />
-          <div className="h-64">
+          <div className="h-64 min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={UMSATZ} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
                 <CartesianGrid vertical={false} stroke="var(--border)" />
@@ -159,8 +159,8 @@ export function Dashboard() {
           <CardTitle title="Bestand an Top-Sellern" subtitle="2 von 4 Top-Sellern haben einen Kritischen Lagerbestand" />
           <ul className="flex flex-col divide-y divide-border">
             {TOP_SELLER.map((t) => (
-              <li key={t.name} className="flex items-end justify-between gap-6 py-4 first:pt-0 last:pb-0">
-                <div className="flex flex-col gap-1.5">
+              <li key={t.name} className="flex items-end justify-between gap-4 py-4 first:pt-0 last:pb-0 sm:gap-6">
+                <div className="flex min-w-0 flex-col gap-1.5">
                   <span className="text-[16px] font-semibold text-foreground">{t.name}</span>
                   <span className="flex items-center gap-2 text-[15px] text-muted-foreground">
                     Bestand: {t.bestand}

@@ -10,3 +10,4 @@ Demo of six navigation layers on one ERP screen. In Concept the active tab is th
 - A new tab grows from zero width. A closed tab shrinks, and the neighbours slide into the gap. Reduced motion skips the animation.
 - Switching Current and Concept plays the layout change. The sidebar, tab bar and content move together, and a tab eases to its new label. Reduced motion snaps.
 - ⌘K or Ctrl+K opens a jump list of the fictional sections and screens. Each row shows its path, matched letters stay marked, and Enter opens that screen in the mode you are in. Reduced motion shows the list at once.
+- On a phone the sidebars sit in a drawer, so the mode switch, the tab bar and the dashboard stay on the screen. From 768px up the layout is unchanged.

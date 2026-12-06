@@ -16,7 +16,7 @@ export function ModeSwitcher({ mode, onChange }: { mode: Mode; onChange: (mode: 
       ref={ref}
       role="radiogroup"
       aria-label="Behaviour mode"
-      className="relative flex items-center gap-0.5 rounded-md bg-secondary p-0.5 text-[13px]"
+      className="relative flex max-w-full items-center gap-0.5 rounded-md bg-secondary p-0.5 text-[13px] max-md:flex-wrap"
     >
       {box && (
         <span

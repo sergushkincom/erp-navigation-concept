@@ -50,7 +50,7 @@ export function TabBar({ mode, tabs, activeTabId, disagree, onActivate, onClose 
       role="tablist"
       aria-label="Offene Ansichten"
       data-flip="tabbar"
-      className="flex h-14 shrink-0 items-end overflow-x-auto border-b border-border bg-sidebar pl-6"
+      className="flex h-14 shrink-0 items-end overflow-x-auto border-b border-border bg-sidebar pl-4 md:pl-6"
     >
       {tabs.length === 0 && (
         <p className="self-center text-[15px] text-muted-foreground">Keine Ansicht geöffnet</p>
