@@ -96,10 +96,10 @@ export function Sidebar({
     const highlightedModuleId = highlighted ? moduleOf(highlighted).id : null
 
     return (
-      <div data-flip="sidebar" className="relative w-16 min-w-0 shrink-0 self-stretch bg-sidebar">
-        {/* Clip the menu to the shell. The mode switch plays the shell width and keeps the menu at its final width, so the labels are revealed rather than squashed. */}
-        <div className="absolute inset-0 overflow-hidden">
-          <nav data-flip-menu aria-label="Module (eingeklappt)" className="flex h-full w-full flex-col bg-sidebar">
+      <div data-flip="sidebar" className="relative w-16 min-w-0 shrink-0 self-stretch bg-sidebar max-md:h-auto max-md:w-full">
+        {/* Clip the menu to the shell. The mode switch plays the shell width and keeps the menu at its final width, so the labels are revealed rather than squashed. On a phone the drawer is the clip, and the menu stays in flow so it has a height. */}
+        <div className="absolute inset-0 overflow-hidden max-md:static max-md:overflow-visible">
+          <nav data-flip-menu aria-label="Module (eingeklappt)" className="flex h-full w-full flex-col bg-sidebar max-md:h-auto">
         <div className="flex h-14 items-center justify-center">
           <button
             type="button"
@@ -141,7 +141,7 @@ export function Sidebar({
         </ul>
           </nav>
         </div>
-        <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-px bg-sidebar-border" />
+        <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-px bg-sidebar-border max-md:hidden" />
       </div>
     )
   }
@@ -150,9 +150,9 @@ export function Sidebar({
   /* Expanded sidebar                                                  */
   /* ---------------------------------------------------------------- */
   return (
-    <div data-flip="sidebar" className="relative w-64 min-w-0 shrink-0 self-stretch bg-sidebar">
-      <div className="absolute inset-0 overflow-hidden">
-        <nav ref={navRef} data-flip-menu aria-label="Module" className="relative flex h-full w-full flex-col bg-sidebar">
+    <div data-flip="sidebar" className="relative w-64 min-w-0 shrink-0 self-stretch bg-sidebar max-md:h-auto max-md:w-full">
+      <div className="absolute inset-0 overflow-hidden max-md:static max-md:overflow-visible">
+        <nav ref={navRef} data-flip-menu aria-label="Module" className="relative flex h-full w-full flex-col bg-sidebar max-md:h-auto">
       {/* One highlight that slides to the highlighted row. In Concept it follows the active tab; in
           Current state it stays where the sidebar last was, which is observation 7. */}
       {box && (
@@ -163,7 +163,7 @@ export function Sidebar({
         />
       )}
       {/* Opens the same jump palette as ⌘K. */}
-      <div className="flex items-center gap-2 px-4 pb-1 pt-4">
+      <div className="flex items-center gap-2 px-4 pb-1 pt-4 max-md:pr-12">
         <button
           type="button"
           onClick={onOpenPalette}
@@ -289,14 +289,14 @@ export function Sidebar({
       </ul>
         </nav>
       </div>
-      <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-px bg-sidebar-border" />
+      <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-px bg-sidebar-border max-md:hidden" />
       {showCollapseControl && (
         <button
           type="button"
           onClick={onToggleCollapse}
           aria-label="Seitenleiste einklappen"
           aria-expanded={true}
-          className="absolute -right-4 top-5 z-20 flex size-8 items-center justify-center rounded-lg border border-border bg-card text-foreground shadow-xs hover:bg-secondary"
+          className="absolute -right-4 top-5 z-20 flex size-8 items-center justify-center rounded-lg border border-border bg-card text-foreground shadow-xs hover:bg-secondary max-md:right-2 max-md:top-3"
         >
           <ChevronLeft className="size-4" />
         </button>

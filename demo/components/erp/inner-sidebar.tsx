@@ -33,13 +33,13 @@ export function InnerSidebar({ mode, activeTabId, highlighted, onClickItem }: Pr
       inert={open ? undefined : true}
       className={cn(
         'flex min-h-0 min-w-0 shrink-0 overflow-hidden motion-safe:transition-[width] motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]',
-        open ? 'w-64' : 'w-0',
+        open ? 'w-64 max-md:w-full' : 'w-0 max-md:h-0',
       )}
     >
       {painted && (
         <aside
           aria-label={`Inhalte in ${painted.label}`}
-          className="flex w-64 flex-col border-r border-sidebar-border bg-sidebar"
+          className="flex w-64 flex-col border-r border-sidebar-border bg-sidebar max-md:w-full max-md:border-r-0 max-md:border-t"
         >
           <div
             className={cn(

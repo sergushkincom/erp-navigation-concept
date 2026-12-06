@@ -24,7 +24,7 @@ export function Narration({ text, mode }: { text: string; mode: Mode }) {
     >
       <p
         key={text}
-        className="flex items-center gap-2 text-muted-foreground motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-300"
+        className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-300"
       >
         {kind && (
           <span
@@ -37,7 +37,7 @@ export function Narration({ text, mode }: { text: string; mode: Mode }) {
             {kind === 'observation' ? 'Observation' : 'Rule'} {match![2].trim()}
           </span>
         )}
-        <span className="text-foreground/80">{body}</span>
+        <span className="min-w-0 text-foreground/80">{body}</span>
       </p>
     </div>
   )

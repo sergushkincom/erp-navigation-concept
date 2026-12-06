@@ -51,7 +51,7 @@ function Screen({ tabId }: { tabId: string }) {
 
 export function ContentView({ tabId }: { tabId: string | null }) {
   return (
-    <section data-flip="content" className="flex flex-1 flex-col overflow-auto bg-background px-6 py-5">
+    <section data-flip="content" className="flex min-w-0 flex-1 flex-col overflow-auto bg-background px-4 py-5 md:px-6">
       {tabId ? (
         <Screen key={tabId} tabId={tabId} />
       ) : (
