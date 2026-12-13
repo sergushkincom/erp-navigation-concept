@@ -6,7 +6,7 @@
 
 *The active tab is the only thing that defines where you are. Every other layer reflects it.*
 
-[![Live demo](https://img.shields.io/badge/Live_demo-erp--navigation--concept-2563EB?style=for-the-badge)](https://erp-navigation-concept.vercel.app/)
+[![Live demo](https://img.shields.io/badge/Live_demo-erp--navigation--concept-2563EB?style=for-the-badge)](https://erp-navigation-concept.pages.dev/)
 
 ![12 observations](https://img.shields.io/badge/observations-12-D97706)
 ![5 rules](https://img.shields.io/badge/rules-5-15803D)
@@ -44,7 +44,7 @@ disagree. What is the smallest change that makes the screen tell one story?
 </tr>
 </table>
 
-**Try it:** the [live demo](https://erp-navigation-concept.vercel.app/) has a switch in
+**Try it:** the [live demo](https://erp-navigation-concept.pages.dev/) has a switch in
 the top right between **Current state** and **Concept**. Every click is narrated:
 an amber <kbd>Observation</kbd> badge when today's behaviour reproduces a finding, a
 green <kbd>Rule</kbd> badge when the concept applies one. The UI is in German.

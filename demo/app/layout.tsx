@@ -1,15 +1,16 @@
-import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { SiteFooter } from '@/components/site-footer'
 import './globals.css'
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://erp-navigation-concept.vercel.app'),
+  metadataBase: new URL('https://erp-navigation-concept.pages.dev'),
   title: 'ERP navigation concept',
   description: 'Six navigation layers, one rule: the active tab is the only source of truth. Compare today’s behaviour with the concept.',
+  alternates: { canonical: '/' },
   openGraph: {
     title: 'ERP navigation concept',
     description: 'Six navigation layers, one rule: the active tab is the only source of truth.',
+    url: '/',
     type: 'website',
   },
   twitter: { card: 'summary_large_image', title: 'ERP navigation concept' },
@@ -50,7 +51,6 @@ export default function RootLayout({
       <body className="flex h-dvh flex-col antialiased">
         <div className="flex min-h-0 flex-1 flex-col">{children}</div>
         <SiteFooter />
-        {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
   )
