@@ -33,8 +33,8 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
-          # demo/package.json has no packageManager field, so pin the major here.
-          version: 10
+          # Exact version is demo/package.json "packageManager".
+          package_json_file: demo/package.json
 
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -55,3 +55,33 @@ jobs:
 
       - name: Production build
         run: pnpm build
+
+      - name: Static export guard
+        run: |
+          set -eu
+          node --input-type=module <<'EOF'
+          import config from './next.config.mjs'
+          if (config.output !== 'export') {
+            console.error("next.config.mjs must set output: 'export'")
+            process.exit(1)
+          }
+          EOF
+          if [ ! -f out/index.html ]; then
+            echo "Static export did not write out/index.html"
+            exit 1
+          fi
+          # Pages runs functions/ or _worker.js as a Worker, whether they
+          # land in the export or beside it at the publish root.
+          bad=""
+          for path in functions _worker.js out/functions out/_worker.js ../functions ../_worker.js; do
+            if [ -e "$path" ]; then
+              bad="$bad $path"
+            fi
+          done
+          nested=$(find out \( -name '_worker.js' -o -type d -name functions \) -print || true)
+          if [ -n "$bad" ] || [ -n "$nested" ]; then
+            echo "Static export must not include Pages Functions or _worker.js"
+            echo "$bad"
+            echo "$nested"
+            exit 1
+          fi
