@@ -1,0 +1,92 @@
+name: Cost guard
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cost-guard-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  guard:
+    name: Cost guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Static hosting only. Fail if a change would add a request-time server,
+      # force-dynamic SSR, or Next.js image optimization that needs a paid runtime.
+      - name: Refuse server and image-optimization paths
+        run: |
+          set -eu
+          node --input-type=module <<'EOF'
+          import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+          import path from 'node:path'
+
+          const root = process.cwd()
+          const skip = new Set(['.git', 'node_modules', '.next', 'out', '.github'])
+          const middlewareNames = new Set([
+            'middleware.ts', 'middleware.js', 'middleware.mjs', 'middleware.tsx',
+            'proxy.ts', 'proxy.js', 'proxy.mjs', 'proxy.tsx',
+          ])
+          const errors = []
+          const imageImports = []
+
+          function walk(dir) {
+            for (const entry of readdirSync(dir)) {
+              if (skip.has(entry)) continue
+              const full = path.join(dir, entry)
+              const stat = statSync(full)
+              if (stat.isDirectory()) {
+                walk(full)
+                continue
+              }
+              if (middlewareNames.has(entry)) {
+                errors.push(`${path.relative(root, full)} would run on every visit. Remove it.`)
+              }
+              if (!/\.(?:[cm]?[jt]sx?|mjs)$/.test(entry)) continue
+              const text = readFileSync(full, 'utf8')
+              if (/\bforce-dynamic\b/.test(text)) {
+                errors.push(`${path.relative(root, full)} uses force-dynamic SSR.`)
+              }
+              if (/from\s+['"]next\/image['"]/.test(text) || /require\(\s*['"]next\/image['"]\s*\)/.test(text)) {
+                imageImports.push(path.relative(root, full))
+              }
+            }
+          }
+
+          walk(root)
+
+          const configPath = ['demo/next.config.mjs', 'demo/next.config.js', 'demo/next.config.ts', 'next.config.mjs', 'next.config.js', 'next.config.ts']
+            .map((file) => path.join(root, file))
+            .find((file) => existsSync(file))
+
+          if (!configPath) {
+            errors.push('No Next.js config found to check image optimization.')
+          } else {
+            const config = readFileSync(configPath, 'utf8')
+            const guarded = /unoptimized\s*:\s*true/.test(config)
+            if (!guarded) {
+              errors.push(`${path.relative(root, configPath)} must set images.unoptimized to true.`)
+              for (const file of imageImports) {
+                errors.push(`${file} imports next/image without unoptimized images.`)
+              }
+            }
+          }
+
+          if (errors.length > 0) {
+            console.error('Cost guard failed:')
+            for (const error of errors) console.error(`- ${error}`)
+            process.exit(1)
+          }
+
+          console.log('Cost guard passed. No middleware, proxy, force-dynamic SSR, or unguarded image optimization.')
+          EOF

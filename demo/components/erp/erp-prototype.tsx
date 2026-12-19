@@ -4,6 +4,7 @@ import { Menu, Search, X } from 'lucide-react'
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { MODULES } from '@/lib/erp/modules'
 import { highlightedItem, initialNavState, navReducer, tabAndSidebarDisagree } from '@/lib/erp/navigation'
+import { isModK, isTypingTarget, modKLabel, neighbourId } from '@/lib/erp/shortcuts'
 import { cn } from '@/lib/utils'
 import { CommandPalette } from './command-palette'
 import { ContentView } from './content-view'
@@ -16,16 +17,25 @@ import { useModeFlip } from './use-mode-flip'
 
 const PHONE_NAV_QUERY = '(max-width: 767px)'
 
+const focusRing =
+  'outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+
 export function ErpPrototype() {
   const [state, dispatch] = useReducer(navReducer, initialNavState)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [phoneNavOpen, setPhoneNavOpen] = useState(false)
+  const [shortcutLabel, setShortcutLabel] = useState('Ctrl+K')
   const returnFocus = useRef<HTMLElement | null>(null)
   const phoneNavToggle = useRef<HTMLButtonElement>(null)
   const phoneNavPanel = useRef<HTMLDivElement>(null)
   const phoneNavWasOpen = useRef(false)
+  const paletteTrigger = useRef<HTMLButtonElement>(null)
   const disagree = tabAndSidebarDisagree(state)
   const shellRef = useModeFlip(state.mode)
+
+  useEffect(() => {
+    setShortcutLabel(modKLabel())
+  }, [])
 
   function dismissPhoneNav() {
     setPhoneNavOpen(false)
@@ -36,23 +46,74 @@ export function ErpPrototype() {
     setPaletteOpen(true)
   }
 
-  function closePalette() {
+  function closePalette(after: 'dismiss' | 'choose' = 'dismiss') {
     setPaletteOpen(false)
-    const back = returnFocus.current
-    requestAnimationFrame(() => back?.focus())
+    requestAnimationFrame(() => {
+      if (after === 'choose') {
+        const tab = document.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
+        if (tab) {
+          tab.focus()
+          return
+        }
+      }
+      const back = returnFocus.current
+      if (back && document.contains(back)) {
+        back.focus()
+        return
+      }
+      paletteTrigger.current?.focus()
+    })
+  }
+
+  function runPaletteAction(actionId: string) {
+    if (actionId === 'action.mode.current') dispatch({ type: 'setMode', mode: 'current' })
+    else if (actionId === 'action.mode.concept') dispatch({ type: 'setMode', mode: 'concept' })
+    else if (actionId === 'action.close-tab' && state.activeTabId) dispatch({ type: 'closeTab', tabId: state.activeTabId })
+    else if (actionId === 'action.toggle-sidebar') dispatch({ type: 'toggleSidebar' })
   }
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (event.repeat) return
-      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k') return
-      event.preventDefault()
-      if (paletteOpen) closePalette()
-      else openPalette()
+      if (isModK(event)) {
+        event.preventDefault()
+        if (paletteOpen) closePalette()
+        else openPalette()
+        return
+      }
+      if (paletteOpen || event.repeat || event.isComposing) return
+
+      if (event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey && !isTypingTarget(event.target)) {
+        event.preventDefault()
+        openPalette()
+        return
+      }
+
+      if (event.altKey && !event.metaKey && !event.ctrlKey && !isTypingTarget(event.target)) {
+        if (event.key === '1') {
+          event.preventDefault()
+          dispatch({ type: 'setMode', mode: 'current' })
+          return
+        }
+        if (event.key === '2') {
+          event.preventDefault()
+          dispatch({ type: 'setMode', mode: 'concept' })
+          return
+        }
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+          const next = neighbourId(
+            state.tabs.map((tab) => tab.id),
+            state.activeTabId,
+            event.key === 'ArrowRight' ? 1 : -1,
+          )
+          if (!next) return
+          event.preventDefault()
+          dispatch({ type: 'activateTab', tabId: next })
+        }
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [paletteOpen])
+  }, [paletteOpen, state.tabs, state.activeTabId])
 
   useEffect(() => {
     const query = window.matchMedia('(min-width: 768px)')
@@ -100,6 +161,7 @@ export function ErpPrototype() {
           type="button"
           className={cn(
             'flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-card text-foreground md:hidden',
+            focusRing,
             phoneNavOpen && 'bg-secondary',
           )}
           aria-expanded={phoneNavOpen}
@@ -117,14 +179,18 @@ export function ErpPrototype() {
           <span className="text-muted-foreground max-md:truncate">Prototyp</span>
         </div>
         <button
+          ref={paletteTrigger}
           type="button"
           onClick={openPalette}
-          aria-keyshortcuts="Meta+K Control+K"
-          title="Ctrl+K on Windows and Linux"
-          className="flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-[13px] text-muted-foreground hover:bg-secondary hover:text-foreground"
+          aria-keyshortcuts="Meta+K Control+K /"
+          title={`${shortcutLabel} or / to jump`}
+          className={cn(
+            'flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-[13px] text-muted-foreground hover:bg-secondary hover:text-foreground',
+            focusRing,
+          )}
         >
           <Search className="size-3.5" aria-hidden="true" />
-          <span className="max-md:sr-only">⌘K to jump</span>
+          <span className="max-md:sr-only">{shortcutLabel} to jump</span>
         </button>
         <div className="ml-auto shrink-0 max-md:ml-0 max-md:w-full">
           <ModeSwitcher mode={state.mode} onChange={(mode) => dispatch({ type: 'setMode', mode })} />
@@ -160,6 +226,7 @@ export function ErpPrototype() {
             highlighted={highlightedItem(state)}
             collapsed={state.sidebarCollapsed}
             disagree={disagree}
+            shortcutLabel={shortcutLabel}
             onToggleCollapse={() => dispatch({ type: 'toggleSidebar' })}
             onClickModule={onClickModule}
             onClickChevron={(moduleId) => dispatch({ type: 'clickChevron', moduleId })}
@@ -187,11 +254,17 @@ export function ErpPrototype() {
       </div>
       {paletteOpen && (
         <CommandPalette
+          context={{
+            mode: state.mode,
+            tabCount: state.tabs.length,
+            sidebarCollapsed: state.sidebarCollapsed,
+          }}
           onClose={closePalette}
           onJump={(itemId) => {
             dispatch({ type: 'jumpTo', itemId })
             if (window.matchMedia(PHONE_NAV_QUERY).matches) dismissPhoneNav()
           }}
+          onAction={runPaletteAction}
         />
       )}
     </div>

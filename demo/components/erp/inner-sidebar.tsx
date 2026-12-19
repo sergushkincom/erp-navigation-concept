@@ -5,6 +5,9 @@ import { Ellipsis, FileText, List, Plus, Search } from 'lucide-react'
 import { hasInnerSidebar, moduleOf, type Mode, type NavModule } from '@/lib/erp/modules'
 import { cn } from '@/lib/utils'
 
+const focusRing =
+  'outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
+
 type Props = {
   mode: Mode
   /** The inner sidebar always shows the module of the ACTIVE TAB — never the last item clicked. */
@@ -76,6 +79,7 @@ export function InnerSidebar({ mode, activeTabId, highlighted, onClickItem }: Pr
                         aria-current={active ? 'page' : undefined}
                         className={cn(
                           'flex h-9 w-full items-center gap-2.5 rounded-md px-2 text-left text-sm',
+                          focusRing,
                           active
                             ? 'bg-sidebar-primary font-medium text-sidebar-primary-foreground'
                             : 'text-sidebar-foreground hover:bg-sidebar-accent',
@@ -125,8 +129,9 @@ export function InnerSidebar({ mode, activeTabId, highlighted, onClickItem }: Pr
                         type="button"
                         onClick={() => onClickItem(record.id)}
                         aria-current={active ? 'page' : undefined}
-                        className={cn(
+                          className={cn(
                           'flex h-9 w-full items-center gap-2.5 rounded-md border px-2 text-left text-sm',
+                          focusRing,
                           active
                             ? 'border-primary/30 bg-sidebar-primary font-medium text-sidebar-primary-foreground'
                             : 'border-border bg-card text-sidebar-foreground hover:bg-sidebar-accent',

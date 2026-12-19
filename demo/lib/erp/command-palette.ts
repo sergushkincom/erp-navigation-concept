@@ -1,10 +1,20 @@
-import { MODULES, type NavModule } from './modules'
+import { MODULES, type Mode, type NavModule } from './modules'
 
-/** One screen the palette can open. `crumbs` is the path, leaf last. */
+export type CommandKind = 'screen' | 'action'
+
+/** One row the palette can run. `crumbs` is the path, leaf last. */
 export type CommandTarget = {
   id: string
   label: string
   crumbs: readonly string[]
+  kind: CommandKind
+  shortcut?: string
+}
+
+export type PaletteContext = {
+  mode: Mode
+  tabCount: number
+  sidebarCollapsed: boolean
 }
 
 export type CommandMatch = {
@@ -38,26 +48,26 @@ function buildTargets(): CommandTarget[] {
   for (const mod of MODULES) {
     const leafOrders = mod.view === 'auftraege'
     if (mod.children?.length) {
-      targets.push({ id: mod.id, label: mod.label, crumbs: [mod.label] })
+      targets.push({ id: mod.id, label: mod.label, crumbs: [mod.label], kind: 'screen' })
     } else if (leafOrders) {
-      targets.push({ id: mod.id, label: 'Aufträge', crumbs: [mod.label, 'Aufträge'] })
+      targets.push({ id: mod.id, label: 'Aufträge', crumbs: [mod.label, 'Aufträge'], kind: 'screen' })
     } else {
-      targets.push({ id: mod.id, label: mod.label, crumbs: [mod.label] })
+      targets.push({ id: mod.id, label: mod.label, crumbs: [mod.label], kind: 'screen' })
     }
 
     for (const child of mod.children ?? []) {
       if (child.disabled) continue
-      targets.push({ id: child.id, label: child.label, crumbs: [mod.label, child.label] })
+      targets.push({ id: child.id, label: child.label, crumbs: [mod.label, child.label], kind: 'screen' })
     }
     for (const view of mod.views ?? []) {
       if (view.disabled) continue
       const mid = areaCrumb(mod, 'view')
-      targets.push({ id: view.id, label: view.label, crumbs: [mod.label, mid, view.label] })
+      targets.push({ id: view.id, label: view.label, crumbs: [mod.label, mid, view.label], kind: 'screen' })
     }
     for (const record of mod.records ?? []) {
       if (record.disabled) continue
       const mid = areaCrumb(mod, 'record')
-      targets.push({ id: record.id, label: record.label, crumbs: [mod.label, mid, record.label] })
+      targets.push({ id: record.id, label: record.label, crumbs: [mod.label, mid, record.label], kind: 'screen' })
     }
   }
   return targets
@@ -67,6 +77,33 @@ const TARGETS: readonly CommandTarget[] = buildTargets()
 
 export function commandTargets(): readonly CommandTarget[] {
   return TARGETS
+}
+
+function action(id: string, label: string, shortcut?: string): CommandTarget {
+  return { id, label, crumbs: [label], kind: 'action', shortcut }
+}
+
+/** Actions that make sense in the current demo state. */
+export function commandActions(context: PaletteContext): CommandTarget[] {
+  const actions: CommandTarget[] = []
+  if (context.mode !== 'current') {
+    actions.push(action('action.mode.current', 'Switch to Current state', 'Alt+1'))
+  }
+  if (context.mode !== 'concept') {
+    actions.push(action('action.mode.concept', 'Switch to Concept', 'Alt+2'))
+  }
+  if (context.tabCount > 1) {
+    actions.push(action('action.close-tab', 'Close the active tab', 'Delete'))
+  }
+  if (context.mode === 'current') {
+    actions.push(
+      action(
+        'action.toggle-sidebar',
+        context.sidebarCollapsed ? 'Expand the sidebar' : 'Collapse the sidebar',
+      ),
+    )
+  }
+  return actions
 }
 
 type Folded = { folded: string; map: number[] }
@@ -179,14 +216,22 @@ export function readRecentIds(raw: string | null): string[] {
 
 export type PaletteResults = {
   recent: CommandMatch[]
+  actions: CommandMatch[]
   screens: CommandMatch[]
 }
 
-/** Empty query: recent jumps, then every other screen. A query replaces that with matches. */
-export function paletteResults(query: string, recentIds: readonly string[]): PaletteResults {
-  const targets = commandTargets()
+const DEFAULT_CONTEXT: PaletteContext = { mode: 'current', tabCount: 1, sidebarCollapsed: false }
+
+/** Empty query: recent jumps, then actions, then every other screen. A query replaces that with matches. */
+export function paletteResults(
+  query: string,
+  recentIds: readonly string[],
+  context: PaletteContext = DEFAULT_CONTEXT,
+): PaletteResults {
+  const screensAll = commandTargets()
+  const actionsAll = commandActions(context)
   if (query.trim() === '') {
-    const byId = new Map(targets.map((target) => [target.id, target]))
+    const byId = new Map(screensAll.map((target) => [target.id, target]))
     const recent: CommandMatch[] = []
     for (const id of recentIds) {
       const target = byId.get(id)
@@ -194,8 +239,13 @@ export function paletteResults(query: string, recentIds: readonly string[]): Pal
       recent.push({ target, score: 0, indices: emptyIndices(target) })
     }
     const shown = new Set(recent.map((match) => match.target.id))
-    const screens = searchCommands(targets, '').filter((match) => !shown.has(match.target.id))
-    return { recent, screens }
+    const screens = searchCommands(screensAll, '').filter((match) => !shown.has(match.target.id))
+    const actions = searchCommands(actionsAll, '')
+    return { recent, actions, screens }
   }
-  return { recent: [], screens: searchCommands(targets, query) }
+  return {
+    recent: [],
+    actions: searchCommands(actionsAll, query),
+    screens: searchCommands(screensAll, query),
+  }
 }

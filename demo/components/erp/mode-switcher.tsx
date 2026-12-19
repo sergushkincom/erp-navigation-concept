@@ -1,21 +1,39 @@
 'use client'
 
+import type { KeyboardEvent } from 'react'
 import type { Mode } from '@/lib/erp/modules'
 import { cn } from '@/lib/utils'
 import { useSlidingIndicator } from './use-sliding-indicator'
 
-const OPTIONS: { value: Mode; label: string }[] = [
-  { value: 'current', label: 'Current state (today)' },
-  { value: 'concept', label: 'Concept: one source of truth' },
+const OPTIONS: { value: Mode; label: string; shortcut: string }[] = [
+  { value: 'current', label: 'Current state (today)', shortcut: 'Alt+1' },
+  { value: 'concept', label: 'Concept: one source of truth', shortcut: 'Alt+2' },
 ]
+
+const focusRing =
+  'outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
 
 export function ModeSwitcher({ mode, onChange }: { mode: Mode; onChange: (mode: Mode) => void }) {
   const { ref, box } = useSlidingIndicator<HTMLDivElement>([mode])
+
+  function onKeyDown(event: KeyboardEvent) {
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft' && event.key !== 'ArrowDown' && event.key !== 'ArrowUp') {
+      return
+    }
+    event.preventDefault()
+    const next = mode === 'current' ? 'concept' : 'current'
+    onChange(next)
+    requestAnimationFrame(() => {
+      document.getElementById(`erp-mode-${next}`)?.focus()
+    })
+  }
+
   return (
     <div
       ref={ref}
       role="radiogroup"
       aria-label="Behaviour mode"
+      onKeyDown={onKeyDown}
       className="relative flex max-w-full items-center gap-0.5 rounded-md bg-secondary p-0.5 text-[13px] max-md:flex-wrap"
     >
       {box && (
@@ -30,13 +48,17 @@ export function ModeSwitcher({ mode, onChange }: { mode: Mode; onChange: (mode: 
         return (
           <button
             key={opt.value}
+            id={`erp-mode-${opt.value}`}
             type="button"
             role="radio"
             aria-checked={active}
+            aria-keyshortcuts={opt.shortcut}
+            tabIndex={active ? 0 : -1}
             data-indicator-target={active ? '' : undefined}
             onClick={() => onChange(opt.value)}
             className={cn(
               'relative z-10 rounded-[6px] px-3 py-1.5 font-medium transition-colors',
+              focusRing,
               active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
             )}
           >

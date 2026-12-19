@@ -70,7 +70,11 @@ type Props = {
   onClickChevron: (moduleId: string) => void
   onClickItem: (itemId: string) => void
   onOpenPalette: () => void
+  shortcutLabel: string
 }
+
+const focusRing =
+  'outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
 
 export function Sidebar({
   mode,
@@ -83,6 +87,7 @@ export function Sidebar({
   onClickChevron,
   onClickItem,
   onOpenPalette,
+  shortcutLabel,
 }: Props) {
   const showCollapseControl = mode === 'current'
   const showDisagreement = mode === 'current' && disagree
@@ -106,7 +111,10 @@ export function Sidebar({
             onClick={onToggleCollapse}
             aria-label="Seitenleiste ausklappen"
             aria-expanded={false}
-            className="flex size-8 items-center justify-center rounded-lg border border-border bg-card text-foreground shadow-xs hover:bg-secondary"
+            className={cn(
+              'flex size-8 items-center justify-center rounded-lg border border-border bg-card text-foreground shadow-xs hover:bg-secondary',
+              focusRing,
+            )}
           >
             <ChevronRight className="size-4" />
           </button>
@@ -127,6 +135,7 @@ export function Sidebar({
                   onClick={entry.moduleId ? () => onClickModule(entry.moduleId!) : undefined}
                   className={cn(
                     'relative flex size-10 items-center justify-center rounded-xl',
+                    focusRing,
                     active
                       ? 'bg-sidebar-primary text-sidebar-primary-foreground'
                       : 'text-sidebar-foreground hover:bg-sidebar-accent',
@@ -167,13 +176,16 @@ export function Sidebar({
         <button
           type="button"
           onClick={onOpenPalette}
-          aria-keyshortcuts="Meta+K Control+K"
-          className="flex h-9 w-full items-center gap-2 rounded-lg px-2 text-left text-sm text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground"
+          aria-keyshortcuts="Meta+K Control+K /"
+          className={cn(
+            'flex h-9 w-full items-center gap-2 rounded-lg px-2 text-left text-sm text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground',
+            focusRing,
+          )}
         >
           <Search className="size-4 shrink-0" aria-hidden="true" />
           <span className="min-w-0 flex-1 truncate">Suchen</span>
           <kbd className="rounded border border-sidebar-border bg-card px-1.5 py-px text-[10px] font-medium text-muted-foreground">
-            ⌘K
+            {shortcutLabel}
           </kbd>
         </button>
       </div>
@@ -206,7 +218,7 @@ export function Sidebar({
                   onClick={() => onClickModule(mod.id)}
                   aria-current={isHighlighted ? 'page' : undefined}
                   title={marked ? TAB_SIDEBAR_DISAGREEMENT_LABEL : undefined}
-                  className="flex h-full min-w-0 flex-1 items-center gap-2.5 pl-3 pr-2 text-left"
+                  className={cn('flex h-full min-w-0 flex-1 items-center gap-2.5 pl-3 pr-2 text-left', focusRing)}
                 >
                   <Icon className="size-4 shrink-0" />
                   <span className="min-w-0 flex-1 truncate">{mod.label}</span>
@@ -222,6 +234,7 @@ export function Sidebar({
                       aria-expanded={isOpen}
                       className={cn(
                         'mr-1 flex size-7 shrink-0 items-center justify-center rounded-md',
+                        focusRing,
                         isHighlighted
                           ? 'text-sidebar-primary-foreground hover:bg-sidebar-primary-foreground/10'
                           : 'text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground',
@@ -270,6 +283,7 @@ export function Sidebar({
                           data-indicator-target={active ? '' : undefined}
                           className={cn(
                             'relative z-10 flex h-9 w-full items-center gap-2 rounded-md px-3 text-left text-[13px] font-normal transition-colors',
+                            focusRing,
                             active
                               ? 'text-sidebar-primary-foreground'
                               : 'text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground',
@@ -296,7 +310,10 @@ export function Sidebar({
           onClick={onToggleCollapse}
           aria-label="Seitenleiste einklappen"
           aria-expanded={true}
-          className="absolute -right-4 top-5 z-20 flex size-8 items-center justify-center rounded-lg border border-border bg-card text-foreground shadow-xs hover:bg-secondary max-md:right-2 max-md:top-3"
+          className={cn(
+            'absolute -right-4 top-5 z-20 flex size-8 items-center justify-center rounded-lg border border-border bg-card text-foreground shadow-xs hover:bg-secondary max-md:right-2 max-md:top-3',
+            focusRing,
+          )}
         >
           <ChevronLeft className="size-4" />
         </button>
