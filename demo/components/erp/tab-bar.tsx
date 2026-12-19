@@ -1,6 +1,7 @@
 'use client'
 
-import { useRef } from 'react'
+import { useLayoutEffect, useRef, type KeyboardEvent } from 'react'
+import { neighbourId } from '@/lib/erp/shortcuts'
 import { X } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import type { Mode } from '@/lib/erp/modules'
@@ -11,6 +12,9 @@ import { DisagreementMarker, TAB_SIDEBAR_DISAGREEMENT_LABEL } from './disagreeme
 
 /** Same ease as the sidebar highlight, long enough to see the neighbours move. */
 const TAB_EASE = [0.22, 1, 0.36, 1] as const
+
+const focusRing =
+  'outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
 
 /**
  * A view swap changes a tab's id in place. The shell key has to survive that,
@@ -44,6 +48,46 @@ export function TabBar({ mode, tabs, activeTabId, disagree, onActivate, onClose 
   const showDisagreement = mode === 'current' && disagree
   const reduceMotion = useReducedMotion() === true
   const slots = useTabSlots(tabs)
+  const tabIds = tabs.map((tab) => tab.id)
+  const focusActiveAfterClose = useRef(false)
+
+  function focusTab(tabId: string) {
+    document.getElementById(`erp-tab-${tabId}`)?.focus()
+  }
+
+  function closeTab(tabId: string) {
+    focusActiveAfterClose.current = true
+    onClose(tabId)
+  }
+
+  useLayoutEffect(() => {
+    if (!focusActiveAfterClose.current) return
+    focusActiveAfterClose.current = false
+    if (activeTabId) focusTab(activeTabId)
+  }, [activeTabId, tabs])
+
+  function onTabKey(event: KeyboardEvent, tabId: string) {
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      const next = neighbourId(tabIds, tabId, event.key === 'ArrowRight' ? 1 : -1)
+      if (!next) return
+      event.preventDefault()
+      onActivate(next)
+      requestAnimationFrame(() => focusTab(next))
+      return
+    }
+    if (event.key === 'Home' || event.key === 'End') {
+      const next = event.key === 'Home' ? tabIds[0] : tabIds[tabIds.length - 1]
+      if (!next) return
+      event.preventDefault()
+      onActivate(next)
+      requestAnimationFrame(() => focusTab(next))
+      return
+    }
+    if ((event.key === 'Delete' || event.key === 'Backspace') && tabs.length > 1) {
+      event.preventDefault()
+      closeTab(tabId)
+    }
+  }
 
   return (
     <div
@@ -87,10 +131,17 @@ export function TabBar({ mode, tabs, activeTabId, disagree, onActivate, onClose 
                 <button
                   type="button"
                   role="tab"
+                  id={`erp-tab-${tab.id}`}
+                  tabIndex={active ? 0 : -1}
                   aria-selected={active}
                   title={active && showDisagreement ? TAB_SIDEBAR_DISAGREEMENT_LABEL : undefined}
                   onClick={() => onActivate(tab.id)}
-                  className={cn('relative flex h-full min-w-0 flex-1 items-center text-left', active && 'pr-2')}
+                  onKeyDown={(event) => onTabKey(event, tab.id)}
+                  className={cn(
+                    'relative flex h-full min-w-0 flex-1 items-center text-left',
+                    focusRing,
+                    active && 'pr-2',
+                  )}
                 >
                   <span className="truncate whitespace-nowrap">{label}</span>
                   {active && showDisagreement && (
@@ -100,10 +151,11 @@ export function TabBar({ mode, tabs, activeTabId, disagree, onActivate, onClose 
                 {tabs.length > 1 && (
                   <button
                     type="button"
-                    onClick={() => onClose(tab.id)}
+                    onClick={() => closeTab(tab.id)}
                     aria-label={`„${label}“ schließen`}
                     className={cn(
                       'flex size-7 items-center justify-center rounded-md text-foreground hover:bg-secondary',
+                      focusRing,
                       !active && 'sr-only',
                     )}
                   >

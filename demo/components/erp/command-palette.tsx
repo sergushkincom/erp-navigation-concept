@@ -9,12 +9,16 @@ import {
   rememberRecent,
   RECENT_STORAGE_KEY,
   type CommandMatch,
+  type PaletteContext,
 } from '@/lib/erp/command-palette'
+import { wrapIndex } from '@/lib/erp/shortcuts'
 import { cn } from '@/lib/utils'
 
 type Props = {
-  onClose: () => void
+  context: PaletteContext
+  onClose: (after?: 'dismiss' | 'choose') => void
   onJump: (itemId: string) => void
+  onAction: (actionId: string) => void
 }
 
 function HighlightedText({ text, indices }: { text: string; indices: readonly number[] }) {
@@ -93,15 +97,20 @@ function ResultGroup({
             role="option"
             aria-selected={selected}
             aria-label={match.target.crumbs.join(', ')}
-            onMouseEnter={() => onHover(position)}
+            onMouseMove={() => onHover(position)}
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => onPick(match.target.id)}
             className={cn(
-              'flex h-9 cursor-pointer items-center rounded-md px-3',
+              'flex h-9 cursor-pointer items-center gap-3 rounded-md px-3',
               selected ? 'bg-accent' : 'hover:bg-secondary',
             )}
           >
             <CrumbLine match={match} />
+            {match.target.shortcut && (
+              <kbd className="ml-auto shrink-0 rounded border border-border bg-card px-1.5 py-px text-[10px] font-medium text-muted-foreground">
+                {match.target.shortcut}
+              </kbd>
+            )}
           </div>
         )
       })}
@@ -109,7 +118,7 @@ function ResultGroup({
   )
 }
 
-export function CommandPalette({ onClose, onJump }: Props) {
+export function CommandPalette({ context, onClose, onJump, onAction }: Props) {
   const listId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
@@ -121,8 +130,11 @@ export function CommandPalette({ onClose, onJump }: Props) {
       return []
     }
   })
-  const { recent, screens } = useMemo(() => paletteResults(query, recentIds), [query, recentIds])
-  const items = useMemo(() => [...recent, ...screens], [recent, screens])
+  const { recent, actions, screens } = useMemo(
+    () => paletteResults(query, recentIds, context),
+    [query, recentIds, context],
+  )
+  const items = useMemo(() => [...recent, ...actions, ...screens], [recent, actions, screens])
   const activeIndex = items.length === 0 ? 0 : Math.min(active, items.length - 1)
   const selected = items[activeIndex]
 
@@ -148,6 +160,12 @@ export function CommandPalette({ onClose, onJump }: Props) {
   }, [selected])
 
   function pick(id: string) {
+    const target = items.find((match) => match.target.id === id)?.target
+    if (target?.kind === 'action') {
+      onAction(id)
+      onClose('choose')
+      return
+    }
     const next = rememberRecent(recentIds, id)
     setRecentIds(next)
     try {
@@ -156,16 +174,16 @@ export function CommandPalette({ onClose, onJump }: Props) {
       // Private mode or blocked storage. The jump still happens.
     }
     onJump(id)
-    onClose()
+    onClose('choose')
   }
 
   function onKeyDown(event: React.KeyboardEvent) {
     if (event.key === 'ArrowDown') {
       event.preventDefault()
-      setActive(Math.min(activeIndex + 1, Math.max(items.length - 1, 0)))
+      setActive(wrapIndex(activeIndex, 1, items.length))
     } else if (event.key === 'ArrowUp') {
       event.preventDefault()
-      setActive(Math.max(activeIndex - 1, 0))
+      setActive(wrapIndex(activeIndex, -1, items.length))
     } else if (event.key === 'Home') {
       event.preventDefault()
       setActive(0)
@@ -177,9 +195,10 @@ export function CommandPalette({ onClose, onJump }: Props) {
       if (selected) pick(selected.target.id)
     } else if (event.key === 'Escape') {
       event.preventDefault()
-      onClose()
+      onClose('dismiss')
     } else if (event.key === 'Tab') {
       event.preventDefault()
+      inputRef.current?.focus()
     }
   }
 
@@ -189,7 +208,7 @@ export function CommandPalette({ onClose, onJump }: Props) {
     <div
       id="command-palette-root"
       className="command-palette-backdrop fixed inset-0 z-50 flex items-start justify-center bg-foreground/20 px-4 pt-[14vh]"
-      onMouseDown={onClose}
+      onMouseDown={() => onClose('dismiss')}
     >
       <div
         role="dialog"
@@ -208,13 +227,13 @@ export function CommandPalette({ onClose, onJump }: Props) {
             aria-controls={listId}
             aria-activedescendant={selected ? `command-option-${selected.target.id}` : undefined}
             aria-autocomplete="list"
-            aria-label="Search sections and screens"
+            aria-label="Search sections, screens, and actions"
             value={query}
             onChange={(event) => {
               setQuery(event.target.value)
               setActive(0)
             }}
-            placeholder="Search sections and screens"
+            placeholder="Search sections, screens, and actions"
             autoCapitalize="off"
             autoCorrect="off"
             spellCheck={false}
@@ -222,7 +241,7 @@ export function CommandPalette({ onClose, onJump }: Props) {
           />
         </div>
 
-        <div id={listId} role="listbox" aria-label="Sections and screens" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1">
+        <div id={listId} role="listbox" aria-label="Sections, screens, and actions" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1">
           {items.length === 0 ? (
             <p role="status" className="px-3 py-8 text-center text-sm text-muted-foreground">
               No matches
@@ -238,9 +257,18 @@ export function CommandPalette({ onClose, onJump }: Props) {
                 onPick={pick}
               />
               <ResultGroup
+                label="Actions"
+                matches={actions}
+                offset={recent.length}
+                activeIndex={activeIndex}
+                onHover={setActive}
+                onPick={pick}
+                showLabel={query.trim() === ''}
+              />
+              <ResultGroup
                 label="Screens"
                 matches={screens}
-                offset={recent.length}
+                offset={recent.length + actions.length}
                 activeIndex={activeIndex}
                 onHover={setActive}
                 onPick={pick}
@@ -252,7 +280,7 @@ export function CommandPalette({ onClose, onJump }: Props) {
 
         <div className="flex items-center gap-3 border-t border-border px-3 py-2 text-[11px] text-muted-foreground">
           <span>↑↓ move</span>
-          <span>Enter open</span>
+          <span>Enter run</span>
           <span>Esc close</span>
         </div>
       </div>

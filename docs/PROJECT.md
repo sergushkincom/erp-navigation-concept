@@ -11,5 +11,6 @@ Hosted on Cloudflare Pages at https://erp-navigation-concept.pages.dev, static o
 - The inner sidebar eases open and closed with the active tab. Reduced motion snaps it.
 - A new tab grows from zero width. A closed tab shrinks, and the neighbours slide into the gap. Reduced motion skips the animation.
 - Switching Current and Concept plays the layout change. The sidebar, tab bar and content move together, and a tab eases to its new label. Reduced motion snaps.
-- ⌘K or Ctrl+K opens a jump list of the fictional sections and screens. Each row shows its path, matched letters stay marked, and Enter opens that screen in the mode you are in. Reduced motion shows the list at once.
+- ⌘K, Ctrl+K or / opens the jump list. It covers the fictional sections and screens, plus actions such as switching mode or closing the active tab. Arrow keys wrap, Enter runs the row, Esc closes it, and focus returns to the tab or the control that opened it. Each screen row shows its path, matched letters stay marked, and a jump uses the mode you are in. Reduced motion shows the list at once.
+- Alt+← and Alt+→ move between open tabs. Alt+1 and Alt+2 switch Current and Concept. On a focused tab, Delete or Backspace closes it when more than one tab is open.
 - On a phone the sidebars sit in a drawer, so the mode switch, the tab bar and the dashboard stay on the screen. From 768px up the layout is unchanged.
