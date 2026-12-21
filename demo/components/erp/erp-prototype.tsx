@@ -4,18 +4,21 @@ import { Menu, Search, X } from 'lucide-react'
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { MODULES } from '@/lib/erp/modules'
 import { highlightedItem, initialNavState, navReducer, tabAndSidebarDisagree } from '@/lib/erp/navigation'
-import { isModK, isTypingTarget, modKLabel, neighbourId } from '@/lib/erp/shortcuts'
+import { isApplePlatform, isHelpKey, isModK, isTypingTarget, modKLabel, neighbourId } from '@/lib/erp/shortcuts'
 import { cn } from '@/lib/utils'
 import { CommandPalette } from './command-palette'
 import { ContentView } from './content-view'
 import { InnerSidebar } from './inner-sidebar'
 import { ModeSwitcher } from './mode-switcher'
 import { Narration } from './narration'
+import { ShortcutToast } from './shortcut-toast'
+import { ShortcutsSheet } from './shortcuts-sheet'
 import { Sidebar } from './sidebar'
 import { TabBar } from './tab-bar'
 import { useModeFlip } from './use-mode-flip'
 
 const PHONE_NAV_QUERY = '(max-width: 767px)'
+const TOAST_MS = 1000
 
 const focusRing =
   'outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
@@ -23,19 +26,44 @@ const focusRing =
 export function ErpPrototype() {
   const [state, dispatch] = useReducer(navReducer, initialNavState)
   const [paletteOpen, setPaletteOpen] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
   const [phoneNavOpen, setPhoneNavOpen] = useState(false)
   const [shortcutLabel, setShortcutLabel] = useState('Ctrl+K')
+  const [apple, setApple] = useState(false)
+  const [toast, setToast] = useState<{ combo: string; action: string; id: number } | null>(null)
   const returnFocus = useRef<HTMLElement | null>(null)
+  const helpReturnFocus = useRef<HTMLElement | null>(null)
   const phoneNavToggle = useRef<HTMLButtonElement>(null)
   const phoneNavPanel = useRef<HTMLDivElement>(null)
   const phoneNavWasOpen = useRef(false)
   const paletteTrigger = useRef<HTMLButtonElement>(null)
+  const helpTrigger = useRef<HTMLButtonElement>(null)
+  const toastTimer = useRef<number | null>(null)
+  const toastSeq = useRef(0)
   const disagree = tabAndSidebarDisagree(state)
   const shellRef = useModeFlip(state.mode)
 
   useEffect(() => {
     setShortcutLabel(modKLabel())
+    setApple(isApplePlatform())
   }, [])
+
+  useEffect(() => {
+    return () => {
+      if (toastTimer.current != null) window.clearTimeout(toastTimer.current)
+    }
+  }, [])
+
+  function showShortcut(combo: string, action: string) {
+    toastSeq.current += 1
+    const id = toastSeq.current
+    setToast({ combo, action, id })
+    if (toastTimer.current != null) window.clearTimeout(toastTimer.current)
+    toastTimer.current = window.setTimeout(() => {
+      setToast((current) => (current?.id === id ? null : current))
+      toastTimer.current = null
+    }, TOAST_MS)
+  }
 
   function dismissPhoneNav() {
     setPhoneNavOpen(false)
@@ -65,6 +93,24 @@ export function ErpPrototype() {
     })
   }
 
+  function openHelp() {
+    if (document.activeElement instanceof HTMLElement) helpReturnFocus.current = document.activeElement
+    setHelpOpen(true)
+  }
+
+  function closeHelp(restore = true) {
+    setHelpOpen(false)
+    if (!restore) return
+    requestAnimationFrame(() => {
+      const back = helpReturnFocus.current
+      if (back && document.contains(back)) {
+        back.focus()
+        return
+      }
+      helpTrigger.current?.focus()
+    })
+  }
+
   function runPaletteAction(actionId: string) {
     if (actionId === 'action.mode.current') dispatch({ type: 'setMode', mode: 'current' })
     else if (actionId === 'action.mode.concept') dispatch({ type: 'setMode', mode: 'concept' })
@@ -76,15 +122,51 @@ export function ErpPrototype() {
     function onKey(event: KeyboardEvent) {
       if (isModK(event)) {
         event.preventDefault()
-        if (paletteOpen) closePalette()
-        else openPalette()
+        if (helpOpen) {
+          closeHelp(false)
+          returnFocus.current = helpReturnFocus.current
+          setPaletteOpen(true)
+          showShortcut(shortcutLabel, 'Jump list')
+          return
+        }
+        if (paletteOpen) {
+          closePalette()
+          showShortcut(shortcutLabel, 'Close jump list')
+        } else {
+          openPalette()
+          showShortcut(shortcutLabel, 'Jump list')
+        }
         return
       }
+
+      if (isHelpKey(event) && !isTypingTarget(event.target)) {
+        if (paletteOpen) return
+        event.preventDefault()
+        if (helpOpen) {
+          closeHelp()
+          showShortcut('?', 'Close shortcuts')
+        } else {
+          openHelp()
+          showShortcut('?', 'Shortcuts')
+        }
+        return
+      }
+
+      if (helpOpen) {
+        if (event.key === 'Escape') {
+          event.preventDefault()
+          closeHelp()
+          showShortcut('Esc', 'Close shortcuts')
+        }
+        return
+      }
+
       if (paletteOpen || event.repeat || event.isComposing) return
 
       if (event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey && !isTypingTarget(event.target)) {
         event.preventDefault()
         openPalette()
+        showShortcut('/', 'Jump list')
         return
       }
 
@@ -92,11 +174,13 @@ export function ErpPrototype() {
         if (event.key === '1') {
           event.preventDefault()
           dispatch({ type: 'setMode', mode: 'current' })
+          showShortcut('Alt+1', 'Current mode')
           return
         }
         if (event.key === '2') {
           event.preventDefault()
           dispatch({ type: 'setMode', mode: 'concept' })
+          showShortcut('Alt+2', 'Concept mode')
           return
         }
         if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -108,12 +192,13 @@ export function ErpPrototype() {
           if (!next) return
           event.preventDefault()
           dispatch({ type: 'activateTab', tabId: next })
+          showShortcut(event.key === 'ArrowRight' ? 'Alt+→' : 'Alt+←', event.key === 'ArrowRight' ? 'Next tab' : 'Previous tab')
         }
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [paletteOpen, state.tabs, state.activeTabId])
+  }, [paletteOpen, helpOpen, shortcutLabel, state.tabs, state.activeTabId])
 
   useEffect(() => {
     const query = window.matchMedia('(min-width: 768px)')
@@ -127,12 +212,13 @@ export function ErpPrototype() {
   useEffect(() => {
     if (!phoneNavOpen) return
     function onKey(event: KeyboardEvent) {
-      if (event.key !== 'Escape' || paletteOpen) return
+      if (event.key !== 'Escape' || paletteOpen || helpOpen) return
       setPhoneNavOpen(false)
+      showShortcut('Esc', 'Close menu')
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [phoneNavOpen, paletteOpen])
+  }, [phoneNavOpen, paletteOpen, helpOpen])
 
   useEffect(() => {
     if (phoneNavOpen) phoneNavPanel.current?.focus({ preventScroll: true })
@@ -192,8 +278,33 @@ export function ErpPrototype() {
           <Search className="size-3.5" aria-hidden="true" />
           <span className="max-md:sr-only">{shortcutLabel} to jump</span>
         </button>
+        <button
+          ref={helpTrigger}
+          type="button"
+          onClick={() => {
+            if (helpOpen) closeHelp()
+            else openHelp()
+          }}
+          aria-keyshortcuts="?"
+          aria-expanded={helpOpen}
+          aria-haspopup="dialog"
+          aria-controls="shortcuts-sheet"
+          title="? for keyboard shortcuts"
+          className={cn(
+            'flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-card text-[13px] font-medium text-muted-foreground hover:bg-secondary hover:text-foreground',
+            focusRing,
+            helpOpen && 'bg-secondary text-foreground',
+          )}
+        >
+          <span aria-hidden="true">?</span>
+          <span className="sr-only">Keyboard shortcuts</span>
+        </button>
         <div className="ml-auto shrink-0 max-md:ml-0 max-md:w-full">
-          <ModeSwitcher mode={state.mode} onChange={(mode) => dispatch({ type: 'setMode', mode })} />
+          <ModeSwitcher
+            mode={state.mode}
+            onChange={(mode) => dispatch({ type: 'setMode', mode })}
+            onShortcut={showShortcut}
+          />
         </div>
       </header>
 
@@ -248,6 +359,7 @@ export function ErpPrototype() {
             disagree={disagree}
             onActivate={(tabId) => dispatch({ type: 'activateTab', tabId })}
             onClose={(tabId) => dispatch({ type: 'closeTab', tabId })}
+            onShortcut={showShortcut}
           />
           <ContentView tabId={state.activeTabId} />
         </main>
@@ -265,8 +377,11 @@ export function ErpPrototype() {
             if (window.matchMedia(PHONE_NAV_QUERY).matches) dismissPhoneNav()
           }}
           onAction={runPaletteAction}
+          onShortcut={showShortcut}
         />
       )}
+      {helpOpen && <ShortcutsSheet apple={apple} onClose={closeHelp} />}
+      {toast && <ShortcutToast combo={toast.combo} action={toast.action} />}
     </div>
   )
 }

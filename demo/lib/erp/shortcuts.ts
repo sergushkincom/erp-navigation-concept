@@ -38,3 +38,66 @@ export function wrapIndex(index: number, delta: number, length: number): number 
   if (length <= 0) return 0
   return (index + delta + length) % length
 }
+
+export function isHelpKey(
+  event: Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | 'altKey' | 'repeat' | 'isComposing'>,
+): boolean {
+  if (event.repeat || event.isComposing) return false
+  if (event.metaKey || event.ctrlKey || event.altKey) return false
+  return event.key === '?'
+}
+
+export type ShortcutRow = {
+  keys: readonly string[]
+  action: string
+}
+
+export type ShortcutGroup = {
+  title: string
+  rows: readonly ShortcutRow[]
+}
+
+/** Every hotkey the demo actually handles. The cheat sheet reads this list. */
+export function shortcutGroups(apple = isApplePlatform()): ShortcutGroup[] {
+  const jump = modKLabel(apple)
+  return [
+    {
+      title: 'Jump list',
+      rows: [
+        { keys: [jump], action: 'Open or close the jump list' },
+        { keys: ['/'], action: 'Open the jump list' },
+        { keys: ['↑', '↓'], action: 'Move through the list' },
+        { keys: ['Enter'], action: 'Run the highlighted row' },
+        { keys: ['Esc'], action: 'Close the jump list' },
+      ],
+    },
+    {
+      title: 'Tabs',
+      rows: [
+        { keys: ['Alt+←', 'Alt+→'], action: 'Previous or next open tab' },
+        { keys: ['←', '→'], action: 'Move between tabs when a tab is focused' },
+        { keys: ['Home', 'End'], action: 'First or last open tab' },
+        { keys: ['Delete', 'Backspace'], action: 'Close the focused tab' },
+      ],
+    },
+    {
+      title: 'Mode',
+      rows: [
+        { keys: ['Alt+1'], action: 'Switch to Current state' },
+        { keys: ['Alt+2'], action: 'Switch to Concept' },
+        { keys: ['←', '→'], action: 'Switch mode when the mode switch is focused' },
+      ],
+    },
+    {
+      title: 'Shortcuts sheet',
+      rows: [
+        { keys: ['?'], action: 'Open or close this list' },
+        { keys: ['Esc'], action: 'Close this list, the jump list, or the phone menu' },
+      ],
+    },
+  ]
+}
+
+export function shortcutToastText(combo: string, action: string): string {
+  return `${combo} · ${action}`
+}

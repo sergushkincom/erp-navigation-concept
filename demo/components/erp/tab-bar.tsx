@@ -42,9 +42,10 @@ type Props = {
   disagree: boolean
   onActivate: (tabId: string) => void
   onClose: (tabId: string) => void
+  onShortcut?: (combo: string, action: string) => void
 }
 
-export function TabBar({ mode, tabs, activeTabId, disagree, onActivate, onClose }: Props) {
+export function TabBar({ mode, tabs, activeTabId, disagree, onActivate, onClose, onShortcut }: Props) {
   const showDisagreement = mode === 'current' && disagree
   const reduceMotion = useReducedMotion() === true
   const slots = useTabSlots(tabs)
@@ -72,6 +73,7 @@ export function TabBar({ mode, tabs, activeTabId, disagree, onActivate, onClose 
       if (!next) return
       event.preventDefault()
       onActivate(next)
+      onShortcut?.(event.key === 'ArrowRight' ? '→' : '←', event.key === 'ArrowRight' ? 'Next tab' : 'Previous tab')
       requestAnimationFrame(() => focusTab(next))
       return
     }
@@ -80,11 +82,13 @@ export function TabBar({ mode, tabs, activeTabId, disagree, onActivate, onClose 
       if (!next) return
       event.preventDefault()
       onActivate(next)
+      onShortcut?.(event.key, event.key === 'Home' ? 'First tab' : 'Last tab')
       requestAnimationFrame(() => focusTab(next))
       return
     }
     if ((event.key === 'Delete' || event.key === 'Backspace') && tabs.length > 1) {
       event.preventDefault()
+      onShortcut?.(event.key, 'Close tab')
       closeTab(tabId)
     }
   }

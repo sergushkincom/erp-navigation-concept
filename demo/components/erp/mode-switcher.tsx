@@ -13,7 +13,15 @@ const OPTIONS: { value: Mode; label: string; shortcut: string }[] = [
 const focusRing =
   'outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
 
-export function ModeSwitcher({ mode, onChange }: { mode: Mode; onChange: (mode: Mode) => void }) {
+export function ModeSwitcher({
+  mode,
+  onChange,
+  onShortcut,
+}: {
+  mode: Mode
+  onChange: (mode: Mode) => void
+  onShortcut?: (combo: string, action: string) => void
+}) {
   const { ref, box } = useSlidingIndicator<HTMLDivElement>([mode])
 
   function onKeyDown(event: KeyboardEvent) {
@@ -23,6 +31,7 @@ export function ModeSwitcher({ mode, onChange }: { mode: Mode; onChange: (mode: 
     event.preventDefault()
     const next = mode === 'current' ? 'concept' : 'current'
     onChange(next)
+    onShortcut?.(event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? '←' : '→', 'Switch mode')
     requestAnimationFrame(() => {
       document.getElementById(`erp-mode-${next}`)?.focus()
     })

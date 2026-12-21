@@ -228,3 +228,29 @@
     transform: none;
   }
 }
+
+/* The shortcuts sheet uses the same fade as the jump list. Reduced motion shows it at once. */
+@media (prefers-reduced-motion: no-preference) {
+  .shortcuts-sheet-backdrop {
+    animation: command-palette-fade 120ms ease-out;
+  }
+
+  .shortcuts-sheet-panel {
+    animation: command-palette-pop 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .shortcut-toast {
+    animation: shortcut-toast-in 120ms ease-out;
+  }
+}
+
+@keyframes shortcut-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
