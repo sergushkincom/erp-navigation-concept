@@ -19,6 +19,7 @@ type Props = {
   onClose: (after?: 'dismiss' | 'choose') => void
   onJump: (itemId: string) => void
   onAction: (actionId: string) => void
+  onShortcut?: (combo: string, action: string) => void
 }
 
 function HighlightedText({ text, indices }: { text: string; indices: readonly number[] }) {
@@ -118,7 +119,7 @@ function ResultGroup({
   )
 }
 
-export function CommandPalette({ context, onClose, onJump, onAction }: Props) {
+export function CommandPalette({ context, onClose, onJump, onAction, onShortcut }: Props) {
   const listId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
@@ -192,9 +193,13 @@ export function CommandPalette({ context, onClose, onJump, onAction }: Props) {
       setActive(Math.max(items.length - 1, 0))
     } else if (event.key === 'Enter') {
       event.preventDefault()
-      if (selected) pick(selected.target.id)
+      if (selected) {
+        onShortcut?.('Enter', 'Run jump list row')
+        pick(selected.target.id)
+      }
     } else if (event.key === 'Escape') {
       event.preventDefault()
+      onShortcut?.('Esc', 'Close jump list')
       onClose('dismiss')
     } else if (event.key === 'Tab') {
       event.preventDefault()
