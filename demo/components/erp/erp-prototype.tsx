@@ -262,7 +262,7 @@ export function ErpPrototype() {
             E
           </span>
           <span className="font-medium max-md:truncate">ERP Navigation</span>
-          <span className="text-muted-foreground max-md:truncate">Prototyp</span>
+          <span className="text-muted-foreground max-md:truncate">Prototype</span>
         </div>
         <button
           ref={paletteTrigger}
