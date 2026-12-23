@@ -3,7 +3,7 @@ import { SiteFooter } from '@/components/site-footer'
 import './globals.css'
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://erp-navigation-concept.pages.dev'),
+  metadataBase: new URL('https://erp-nav.sergushkin.dev'),
   title: 'ERP navigation concept',
   description: 'Six navigation layers, one rule: the active tab is the only source of truth. Compare today’s behaviour with the concept.',
   alternates: { canonical: '/' },
