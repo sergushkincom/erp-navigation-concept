@@ -2,7 +2,7 @@
 
 Demo of six navigation layers on one ERP screen. In Concept the active tab is the only source of truth. Current keeps today's behaviour. Names and figures in the demo are made up.
 
-Hosted on Cloudflare Pages at https://erp-navigation-concept.pages.dev, static only. Pages root directory is `demo`, build command is `pnpm build`, output directory is `out`. The old https://erp-navigation-concept.vercel.app deploy stays up for now. No server code allowed.
+Hosted at https://erp-nav.sergushkin.dev on Cloudflare Pages, static only. Pages root directory is `demo`, build command is `pnpm build`, output directory is `out`. No server code allowed.
 
 ## Done
 
