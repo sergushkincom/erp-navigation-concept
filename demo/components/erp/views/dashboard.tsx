@@ -1,7 +1,7 @@
 'use client'
 
 import { Box, ChevronDown, Clock, Euro, LayoutDashboard, Puzzle, Settings, ShoppingCart, TrendingUp } from 'lucide-react'
-import { CartesianGrid, ComposedChart, Line, ResponsiveContainer, Scatter, Tooltip, XAxis, YAxis } from 'recharts'
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import {
   LIEFERZEITEN,
   OFFENE_BESTELLUNGEN,
@@ -11,6 +11,7 @@ import {
   TOP_SELLER,
   UMSATZ,
   eurShort,
+  summe,
 } from '@/lib/erp/mock-data'
 import { cn } from '@/lib/utils'
 import { Card, IconBox, Pill } from './primitives'
@@ -18,10 +19,10 @@ import { Card, IconBox, Pill } from './primitives'
 type Tone = 'success' | 'warning' | 'danger' | 'info'
 
 const KPIS: { label: string; value: string; hint: string; tone: Tone; icon: React.ComponentType<{ className?: string }> }[] = [
-  { label: 'Umsatz aktuell', value: '€86.240', hint: '+7% zum Vormonat', tone: 'success', icon: Euro },
-  { label: 'Gewinn', value: '€21.370', hint: '-3% zum Vormonat', tone: 'danger', icon: TrendingUp },
+  { label: 'Umsatz aktuell', value: eurShort(86240), hint: '+7% zum Vormonat', tone: 'success', icon: Euro },
+  { label: 'Gewinn', value: eurShort(21370), hint: '-3% zum Vormonat', tone: 'danger', icon: TrendingUp },
   { label: 'Offene Aufträge', value: '31', hint: '6 dringend', tone: 'warning', icon: ShoppingCart },
-  { label: 'Lagerwert gesamt', value: '€148.900', hint: '612 Artikel', tone: 'info', icon: Box },
+  { label: 'Lagerwert gesamt', value: eurShort(148900), hint: '612 Artikel', tone: 'info', icon: Box },
 ]
 
 const ICON_TONE: Record<Tone, string> = {
@@ -86,7 +87,7 @@ export function Dashboard() {
           <div className="flex flex-col">
             <span className="text-[15px] font-medium text-muted-foreground">Dashboard</span>
             <button type="button" className="flex min-w-0 items-center gap-2 text-left text-[24px] font-semibold leading-tight text-foreground">
-              Daily Dashboard
+              Tagesübersicht
               <ChevronDown className="size-5" aria-hidden="true" />
             </button>
           </div>
@@ -124,39 +125,45 @@ export function Dashboard() {
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <Card className="flex flex-col gap-5 p-6">
           <CardTitle title="Umsatzentwicklung" subtitle="Umsatz der letzten 6 Monate" />
-          <Segmented options={['Letzten 6 Monate', 'Ganzes Jahr']} active="Letzten 6 Monate" />
+          <Segmented options={['Letzte 6 Monate', 'Ganzes Jahr']} active="Letzte 6 Monate" />
           <div className="h-64 min-w-0">
             <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={UMSATZ} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+              <LineChart data={UMSATZ} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
                 <CartesianGrid vertical={false} stroke="var(--border)" />
                 <XAxis dataKey="monat" axisLine={false} tickLine={false} tick={{ fontSize: 13, fill: 'var(--muted-foreground)' }} />
                 <YAxis
                   axisLine={false}
                   tickLine={false}
-                  width={44}
+                  width={60}
                   domain={[0, 20000]}
                   ticks={[0, 5000, 10000, 15000, 20000]}
                   tick={{ fontSize: 13, fill: 'var(--muted-foreground)' }}
-                  tickFormatter={(v: number) => (v === 0 ? '0' : `${Math.round(v / 1000)}k`)}
+                  tickFormatter={(v: number) => (v === 0 ? '0' : `${v / 1000} Tsd.`)}
                 />
                 <Tooltip
                   cursor={{ stroke: 'var(--border)' }}
                   contentStyle={{ fontSize: 13, borderRadius: 8, border: '1px solid var(--border)', boxShadow: 'none' }}
-                  formatter={(v) => [`€${Number(v).toLocaleString('de-DE')}`, 'Umsatz']}
+                  formatter={(v) => [eurShort(Number(v)), 'Umsatz']}
                 />
-                <Line type="natural" dataKey="umsatz" stroke="var(--chart-1)" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
-                <Scatter dataKey="punkt" fill="var(--chart-1)" />
-              </ComposedChart>
+                <Line
+                  type="monotone"
+                  dataKey="umsatz"
+                  stroke="var(--chart-1)"
+                  strokeWidth={2}
+                  dot={{ r: 4, fill: 'var(--chart-1)', strokeWidth: 0 }}
+                  activeDot={{ r: 5 }}
+                />
+              </LineChart>
             </ResponsiveContainer>
           </div>
           <div className="flex items-center justify-center gap-2 text-[13px] text-foreground">
             <span className="size-2.5 rounded-[2px] bg-chart-1" aria-hidden="true" />
-            Item 1
+            Umsatz pro Monat
           </div>
         </Card>
 
         <Card className="flex flex-col gap-5 p-6">
-          <CardTitle title="Bestand an Top-Sellern" subtitle="2 von 4 Top-Sellern haben einen Kritischen Lagerbestand" />
+          <CardTitle title="Bestand an Top-Sellern" subtitle={`${TOP_SELLER.filter((t) => t.kritisch).length} von ${TOP_SELLER.length} Top-Sellern haben einen kritischen Lagerbestand`} />
           <ul className="flex flex-col divide-y divide-border">
             {TOP_SELLER.map((t) => (
               <li key={t.name} className="flex items-end justify-between gap-4 py-4 first:pt-0 last:pb-0 sm:gap-6">
@@ -209,7 +216,7 @@ export function Dashboard() {
               <h3 className="text-[16px] font-semibold text-foreground">Lieferzeiten im Durchschnitt</h3>
               <Pill tone="success">
                 <Clock className="size-3" aria-hidden="true" />
-                3.2 Tage
+                3,2 Tage
               </Pill>
             </div>
             <ul className="flex flex-col gap-3 text-[15px]">
@@ -225,7 +232,7 @@ export function Dashboard() {
           <section className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <h3 className="text-[16px] font-semibold text-foreground">Offene Bestellungen</h3>
-              <Pill tone="warning">47</Pill>
+              <Pill tone="warning">{summe(OFFENE_BESTELLUNGEN)}</Pill>
             </div>
             <ul className="flex flex-col gap-3 text-[15px]">
               {OFFENE_BESTELLUNGEN.map((b) => (
@@ -245,7 +252,7 @@ export function Dashboard() {
               <h3 className="text-[16px] font-semibold text-foreground">Supportfälle</h3>
               <Pill tone="danger">
                 <Clock className="size-3" aria-hidden="true" />
-                24 offen
+                {summe(SUPPORTFAELLE)} offen
               </Pill>
             </div>
             <ul className="flex flex-col gap-3 text-[15px]">
@@ -261,7 +268,7 @@ export function Dashboard() {
           <section className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <h3 className="text-[16px] font-semibold text-foreground">Reklamationen</h3>
-              <Pill tone="warning">12 im letzten Monat</Pill>
+              <Pill tone="warning">{summe(REKLAMATIONEN)} im letzten Monat</Pill>
             </div>
             <ul className="flex flex-col gap-3 text-[15px]">
               {REKLAMATIONEN.map((r) => (

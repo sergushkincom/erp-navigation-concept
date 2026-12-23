@@ -51,14 +51,13 @@ export const AUFTRAEGE: Auftrag[] = [
   { nr: 'AU-2026-0421', datum: '10.10.2026', kundeNr: 'K-2044', netto: 199.9, brutto: 237.88, zahlungsart: 'PayPal', bezahl: 'Nicht bezahlt', versand: 'Offen' },
 ]
 
-/** Smooth curve + scattered points. */
 export const UMSATZ = [
-  { monat: 'Jan', umsatz: 7200, punkt: null },
-  { monat: 'Feb', umsatz: 11400, punkt: 9300 },
-  { monat: 'Mar', umsatz: 13800, punkt: 12100 },
-  { monat: 'Apr', umsatz: 9600, punkt: 14200 },
-  { monat: 'May', umsatz: 12300, punkt: 10900 },
-  { monat: 'Jun', umsatz: 16100, punkt: 13500 },
+  { monat: 'Jan', umsatz: 7200 },
+  { monat: 'Feb', umsatz: 11400 },
+  { monat: 'Mär', umsatz: 13800 },
+  { monat: 'Apr', umsatz: 9600 },
+  { monat: 'Mai', umsatz: 12300 },
+  { monat: 'Jun', umsatz: 16100 },
 ]
 
 export const TOP_SELLER = [
@@ -77,9 +76,9 @@ export const TOP_KUNDEN = [
 ]
 
 export const LIEFERZEITEN = [
-  { name: 'Bekleidung', tage: '1.9 Tage' },
-  { name: 'Zelte', tage: '3.6 Tage' },
-  { name: 'Ausrüstung', tage: '2.4 Tage' },
+  { name: 'Bekleidung', tage: '1,9 Tage' },
+  { name: 'Zelte', tage: '3,6 Tage' },
+  { name: 'Ausrüstung', tage: '2,4 Tage' },
 ]
 
 export const OFFENE_BESTELLUNGEN = [
@@ -104,5 +103,9 @@ export const REKLAMATIONEN = [
 export const eur = (n: number) =>
   n.toLocaleString('de-DE', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2 })
 
-/** "€24.560" style used on the dashboard (no decimals, symbol first). */
-export const eurShort = (n: number) => `€${n.toLocaleString('de-DE', { maximumFractionDigits: 0 })}`
+/** "24.560 €": the dashboard's rounded amounts, written the German way like `eur`. */
+export const eurShort = (n: number) =>
+  n.toLocaleString('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
+
+/** The badge above a list is the sum of its rows, so the two cannot disagree. */
+export const summe = (rows: { wert: number }[]) => rows.reduce((total, row) => total + row.wert, 0)
