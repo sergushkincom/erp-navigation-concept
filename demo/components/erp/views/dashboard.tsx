@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { Box, ChevronDown, Clock, Euro, LayoutDashboard, Puzzle, Settings, ShoppingCart, TrendingUp } from 'lucide-react'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import {
@@ -7,9 +8,11 @@ import {
   OFFENE_BESTELLUNGEN,
   REKLAMATIONEN,
   SUPPORTFAELLE,
+  TOP_ARTIKEL,
   TOP_KUNDEN,
   TOP_SELLER,
   UMSATZ,
+  UMSATZ_JAHR,
   eurShort,
   summe,
 } from '@/lib/erp/mock-data'
@@ -39,15 +42,25 @@ const COUNT_TONE = {
 } as const
 
 /** Full-width grey segmented control used above charts and lists. */
-function Segmented({ options, active }: { options: string[]; active: string }) {
+function Segmented<T extends string>({
+  label,
+  options,
+  active,
+  onChange,
+}: {
+  label: string
+  options: readonly T[]
+  active: T
+  onChange: (option: T) => void
+}) {
   return (
-    <div role="tablist" className="flex h-10 items-stretch rounded-md bg-secondary p-0.5 text-[15px]">
+    <div role="group" aria-label={label} className="flex h-10 items-stretch rounded-md bg-secondary p-0.5 text-[15px]">
       {options.map((o) => (
         <button
           key={o}
           type="button"
-          role="tab"
-          aria-selected={o === active}
+          aria-pressed={o === active}
+          onClick={() => onChange(o)}
           className={cn(
             'flex-1 rounded-[5px]',
             o === active ? 'bg-card text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground',
@@ -77,7 +90,15 @@ function Bar({ value, max, className }: { value: number; max: number; className?
   )
 }
 
+const ZEITRAEUME = ['Letzte 6 Monate', 'Ganzes Jahr'] as const
+const RANGLISTEN = ['Kunden', 'Artikel'] as const
+
 export function Dashboard() {
+  const [zeitraum, setZeitraum] = useState<(typeof ZEITRAEUME)[number]>('Letzte 6 Monate')
+  const [rangliste, setRangliste] = useState<(typeof RANGLISTEN)[number]>('Kunden')
+  const umsatz = zeitraum === 'Ganzes Jahr' ? UMSATZ_JAHR : UMSATZ
+  const top = rangliste === 'Artikel' ? TOP_ARTIKEL : TOP_KUNDEN
+
   return (
     <div className="flex min-w-0 flex-col gap-5">
       {/* Title row */}
@@ -86,10 +107,12 @@ export function Dashboard() {
           <IconBox icon={LayoutDashboard} />
           <div className="flex flex-col">
             <span className="text-[15px] font-medium text-muted-foreground">Dashboard</span>
+            <h1>
             <button type="button" className="flex min-w-0 items-center gap-2 text-left text-[24px] font-semibold leading-tight text-foreground">
               Tagesübersicht
               <ChevronDown className="size-5" aria-hidden="true" />
             </button>
+            </h1>
           </div>
         </div>
         <div className="flex items-center gap-2 max-md:ml-auto">
@@ -124,11 +147,11 @@ export function Dashboard() {
       {/* Chart + top sellers */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <Card className="flex flex-col gap-5 p-6">
-          <CardTitle title="Umsatzentwicklung" subtitle="Umsatz der letzten 6 Monate" />
-          <Segmented options={['Letzte 6 Monate', 'Ganzes Jahr']} active="Letzte 6 Monate" />
+          <CardTitle title="Umsatzentwicklung" subtitle={`Umsatz der letzten ${umsatz.length} Monate`} />
+          <Segmented label="Zeitraum" options={ZEITRAEUME} active={zeitraum} onChange={setZeitraum} />
           <div className="h-64 min-w-0">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={UMSATZ} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+              <LineChart data={umsatz} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
                 <CartesianGrid vertical={false} stroke="var(--border)" />
                 <XAxis dataKey="monat" axisLine={false} tickLine={false} tick={{ fontSize: 13, fill: 'var(--muted-foreground)' }} />
                 <YAxis
@@ -190,9 +213,9 @@ export function Dashboard() {
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
         <Card className="flex flex-col gap-5 p-6">
           <CardTitle title="Top 5 Kunden & Artikel" />
-          <Segmented options={['Kunden', 'Artikel']} active="Kunden" />
+          <Segmented label="Rangliste" options={RANGLISTEN} active={rangliste} onChange={setRangliste} />
           <ul className="flex flex-col gap-5">
-            {TOP_KUNDEN.map((k) => (
+            {top.map((k) => (
               <li key={k.name} className="flex flex-col gap-2">
                 <div className="flex items-center justify-between text-[16px]">
                   <span className="font-semibold text-foreground">{k.name}</span>

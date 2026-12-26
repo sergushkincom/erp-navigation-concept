@@ -15,3 +15,4 @@ Hosted at https://erp-nav.sergushkin.dev on Cloudflare Pages, static only. Pages
 - Alt+← and Alt+→ move between open tabs. Alt+1 and Alt+2 switch Current and Concept. On a focused tab, Delete or Backspace closes it when more than one tab is open.
 - ? opens a keyboard shortcuts sheet. Esc or ? closes it and focus returns. A ? button in the header opens the same sheet. Each shortcut flashes a short badge in the corner with the keys and the action. Reduced motion shows the sheet and the badge at once.
 - On a phone the sidebars sit in a drawer, so the mode switch, the tab bar and the dashboard stay on the screen. From 768px up the layout is unchanged.
+- On the dashboard, Letzte 6 Monate and Ganzes Jahr redraw the revenue chart, and Kunden and Artikel swap the top five list.

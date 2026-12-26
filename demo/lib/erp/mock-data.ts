@@ -60,6 +60,17 @@ export const UMSATZ = [
   { monat: 'Jun', umsatz: 16100 },
 ]
 
+/** The six months before UMSATZ, then the same six. The short view is always the end of the long one. */
+export const UMSATZ_JAHR = [
+  { monat: 'Jul', umsatz: 14900 },
+  { monat: 'Aug', umsatz: 15600 },
+  { monat: 'Sep', umsatz: 12700 },
+  { monat: 'Okt', umsatz: 10300 },
+  { monat: 'Nov', umsatz: 13100 },
+  { monat: 'Dez', umsatz: 17400 },
+  ...UMSATZ,
+]
+
 export const TOP_SELLER = [
   { name: 'Wanderjacke Fjellrygg', bestand: 14, max: 40, kritisch: false },
   { name: 'Trekkingzelt Solo 1P', bestand: 6, max: 30, kritisch: true },
@@ -73,6 +84,15 @@ export const TOP_KUNDEN = [
   { name: 'Alpinladen Rautner', umsatz: 15210, anteil: 8 },
   { name: 'Outdoor Nordlicht', umsatz: 11960, anteil: 7 },
   { name: 'Hüttenbedarf Lenz', umsatz: 9480, anteil: 5 },
+  { name: 'Kletterhalle Granit', umsatz: 7130, anteil: 4 },
+]
+
+export const TOP_ARTIKEL = [
+  { name: 'Wanderjacke Fjellrygg', umsatz: 16320, anteil: 9 },
+  { name: 'Trekkingzelt Solo 1P', umsatz: 12740, anteil: 7 },
+  { name: 'Rucksack Trail 28 l', umsatz: 10890, anteil: 6 },
+  { name: 'Funktionsshirt Merino', umsatz: 8960, anteil: 5 },
+  { name: 'Isomatte Light', umsatz: 5410, anteil: 3 },
 ]
 
 export const LIEFERZEITEN = [
