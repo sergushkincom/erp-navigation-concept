@@ -1,16 +1,33 @@
 'use client'
 
 import { Menu, Search, X } from 'lucide-react'
-import { useEffect, useReducer, useRef, useState } from 'react'
-import { MODULES } from '@/lib/erp/modules'
-import { highlightedItem, initialNavState, navReducer, tabAndSidebarDisagree } from '@/lib/erp/navigation'
+import { useEffect, useRef, useState } from 'react'
+import {
+  COMPARE_SEED,
+  applyCompareAction,
+  pairFromActions,
+  seedComparePair,
+  type ComparePair,
+  type ViewMode,
+} from '@/lib/erp/compare'
+import { MODULES, type Mode } from '@/lib/erp/modules'
+import {
+  highlightedItem,
+  initialNavState,
+  navReducer,
+  tabAndSidebarDisagree,
+  type NavAction,
+  type NavState,
+} from '@/lib/erp/navigation'
 import { isApplePlatform, isHelpKey, isModK, isTypingTarget, modKLabel, neighbourId } from '@/lib/erp/shortcuts'
 import { cn } from '@/lib/utils'
 import { CommandPalette } from './command-palette'
 import { ContentView } from './content-view'
+import { ErpWorkspace } from './erp-workspace'
 import { InnerSidebar } from './inner-sidebar'
 import { ModeSwitcher } from './mode-switcher'
 import { Narration } from './narration'
+import { ScaledPane } from './scaled-pane'
 import { ShortcutToast } from './shortcut-toast'
 import { ShortcutsSheet } from './shortcuts-sheet'
 import { Sidebar } from './sidebar'
@@ -24,7 +41,10 @@ const focusRing =
   'outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring'
 
 export function ErpPrototype() {
-  const [state, dispatch] = useReducer(navReducer, initialNavState)
+  const [state, setState] = useState<NavState>(initialNavState)
+  const [view, setView] = useState<ViewMode>('current')
+  const [pair, setPair] = useState<ComparePair>(seedComparePair)
+  const [clicks, setClicks] = useState<NavAction[]>([])
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
   const [phoneNavOpen, setPhoneNavOpen] = useState(false)
@@ -40,8 +60,22 @@ export function ErpPrototype() {
   const helpTrigger = useRef<HTMLButtonElement>(null)
   const toastTimer = useRef<number | null>(null)
   const toastSeq = useRef(0)
-  const disagree = tabAndSidebarDisagree(state)
+  const viewRef = useRef(view)
+  const pairRef = useRef(pair)
+  const clicksRef = useRef(clicks)
+  const stateRef = useRef(state)
+  viewRef.current = view
+  pairRef.current = pair
+  clicksRef.current = clicks
+  stateRef.current = state
+  const comparing = view === 'compare'
+  const live = comparing ? pair.current : state
+  const disagree = tabAndSidebarDisagree(live)
   const shellRef = useModeFlip(state.mode)
+
+  function dispatch(action: NavAction) {
+    setState((current) => navReducer(current, action))
+  }
 
   useEffect(() => {
     setShortcutLabel(modKLabel())
@@ -111,11 +145,44 @@ export function ErpPrototype() {
     })
   }
 
+  function applyNav(action: NavAction, source: Mode = (viewRef.current === 'compare' ? 'current' : stateRef.current.mode)) {
+    if (action.type === 'setMode') return
+    if (viewRef.current === 'compare') {
+      setPair((current) => applyCompareAction(current, action, source))
+      setClicks((current) => [...current, action])
+      return
+    }
+    dispatch(action)
+    setClicks((current) => [...current, action])
+  }
+
+  function switchView(next: ViewMode) {
+    const currentView = viewRef.current
+    if (next === currentView) return
+    setPhoneNavOpen(false)
+    if (next === 'compare') {
+      const history = clicksRef.current
+      setPair(history.length === 0 ? seedComparePair() : pairFromActions(history))
+      if (history.length === 0) setClicks([...COMPARE_SEED])
+      setView('compare')
+      return
+    }
+    if (currentView === 'compare') {
+      setState(next === 'concept' ? pairRef.current.concept : pairRef.current.current)
+      setView(next)
+      return
+    }
+    dispatch({ type: 'setMode', mode: next })
+    setView(next)
+  }
+
   function runPaletteAction(actionId: string) {
-    if (actionId === 'action.mode.current') dispatch({ type: 'setMode', mode: 'current' })
-    else if (actionId === 'action.mode.concept') dispatch({ type: 'setMode', mode: 'concept' })
-    else if (actionId === 'action.close-tab' && state.activeTabId) dispatch({ type: 'closeTab', tabId: state.activeTabId })
-    else if (actionId === 'action.toggle-sidebar') dispatch({ type: 'toggleSidebar' })
+    const active = viewRef.current === 'compare' ? pairRef.current.current : stateRef.current
+    if (actionId === 'action.mode.current') switchView('current')
+    else if (actionId === 'action.mode.concept') switchView('concept')
+    else if (actionId === 'action.mode.compare') switchView('compare')
+    else if (actionId === 'action.close-tab' && active.activeTabId) applyNav({ type: 'closeTab', tabId: active.activeTabId })
+    else if (actionId === 'action.toggle-sidebar') applyNav({ type: 'toggleSidebar' })
   }
 
   useEffect(() => {
@@ -173,32 +240,39 @@ export function ErpPrototype() {
       if (event.altKey && !event.metaKey && !event.ctrlKey && !isTypingTarget(event.target)) {
         if (event.key === '1') {
           event.preventDefault()
-          dispatch({ type: 'setMode', mode: 'current' })
+          switchView('current')
           showShortcut('Alt+1', 'Current mode')
           return
         }
         if (event.key === '2') {
           event.preventDefault()
-          dispatch({ type: 'setMode', mode: 'concept' })
+          switchView('concept')
           showShortcut('Alt+2', 'Concept mode')
           return
         }
+        if (event.key === '3') {
+          event.preventDefault()
+          switchView('compare')
+          showShortcut('Alt+3', 'Compare')
+          return
+        }
         if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+          const active = viewRef.current === 'compare' ? pairRef.current.current : stateRef.current
           const next = neighbourId(
-            state.tabs.map((tab) => tab.id),
-            state.activeTabId,
+            active.tabs.map((tab) => tab.id),
+            active.activeTabId,
             event.key === 'ArrowRight' ? 1 : -1,
           )
           if (!next) return
           event.preventDefault()
-          dispatch({ type: 'activateTab', tabId: next })
+          applyNav({ type: 'activateTab', tabId: next })
           showShortcut(event.key === 'ArrowRight' ? 'Alt+→' : 'Alt+←', event.key === 'ArrowRight' ? 'Next tab' : 'Previous tab')
         }
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [paletteOpen, helpOpen, shortcutLabel, state.tabs, state.activeTabId])
+  }, [paletteOpen, helpOpen, shortcutLabel])
 
   useEffect(() => {
     const query = window.matchMedia('(min-width: 768px)')
@@ -227,21 +301,19 @@ export function ErpPrototype() {
   }, [phoneNavOpen])
 
   function onClickModule(moduleId: string) {
-    dispatch({ type: 'clickModule', moduleId })
-    // A module with sub-items only opens the list on the first click. Leave the
-    // drawer up so the next click can reach them. A leaf opens a screen.
+    applyNav({ type: 'clickModule', moduleId })
     const mod = MODULES.find((item) => item.id === moduleId)
     if (!mod?.children && window.matchMedia(PHONE_NAV_QUERY).matches) dismissPhoneNav()
   }
 
   function onClickItem(itemId: string) {
-    dispatch({ type: 'clickItem', itemId })
+    applyNav({ type: 'clickItem', itemId })
     if (window.matchMedia(PHONE_NAV_QUERY).matches) dismissPhoneNav()
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col bg-background text-foreground">
-      <header className="flex h-auto min-h-12 shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-4 py-2 md:h-12 md:flex-nowrap md:gap-3 md:py-0">
+    <div className="flex min-h-0 flex-1 flex-col overflow-x-hidden bg-background text-foreground">
+      <header className="flex h-auto min-h-12 shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-4 py-2 xl:h-12 xl:flex-nowrap xl:gap-3 xl:py-0">
         <button
           ref={phoneNavToggle}
           type="button"
@@ -249,6 +321,7 @@ export function ErpPrototype() {
             'flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-card text-foreground md:hidden',
             focusRing,
             phoneNavOpen && 'bg-secondary',
+            comparing && 'hidden',
           )}
           aria-expanded={phoneNavOpen}
           aria-controls="erp-phone-nav"
@@ -300,80 +373,99 @@ export function ErpPrototype() {
           <span className="sr-only">Keyboard shortcuts</span>
         </button>
         <div className="ml-auto shrink-0 max-md:ml-0 max-md:w-full">
-          <ModeSwitcher
-            mode={state.mode}
-            onChange={(mode) => dispatch({ type: 'setMode', mode })}
-            onShortcut={showShortcut}
-          />
+          <ModeSwitcher mode={view} onChange={switchView} onShortcut={showShortcut} />
         </div>
       </header>
 
-      <Narration text={state.narration} mode={state.mode} />
-
-      <div ref={shellRef} className="relative flex min-h-0 flex-1">
-        {phoneNavOpen && (
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 z-30 bg-foreground/20 md:hidden"
-            onClick={dismissPhoneNav}
-          />
-        )}
-        {/* Below 768px the sidebars leave the row and become a drawer, so the tab bar and the content keep the width. From 768px up this wrapper is `contents` and the row is unchanged. */}
-        <div
-          id="erp-phone-nav"
-          ref={phoneNavPanel}
-          tabIndex={phoneNavOpen ? -1 : undefined}
-          aria-label={phoneNavOpen ? 'Seitenleiste' : undefined}
-          className={cn(
-            'contents',
-            phoneNavOpen
-              ? 'max-md:absolute max-md:inset-y-0 max-md:left-0 max-md:z-40 max-md:flex max-md:w-64 max-md:max-w-full max-md:flex-col max-md:overflow-y-auto max-md:overscroll-contain max-md:border-r max-md:border-sidebar-border max-md:bg-sidebar max-md:outline-none'
-              : 'max-md:hidden',
-          )}
-        >
-          <Sidebar
-            mode={state.mode}
-            expanded={state.expanded}
-            highlighted={highlightedItem(state)}
-            collapsed={state.sidebarCollapsed}
-            disagree={disagree}
+      {comparing ? (
+        <div className="flex min-h-0 flex-1 flex-col overflow-x-hidden xl:flex-row">
+          <ComparePane
+            label="Current state"
+            pair={pair}
+            source="current"
             shortcutLabel={shortcutLabel}
-            onToggleCollapse={() => dispatch({ type: 'toggleSidebar' })}
-            onClickModule={onClickModule}
-            onClickChevron={(moduleId) => dispatch({ type: 'clickChevron', moduleId })}
-            onClickItem={onClickItem}
             onOpenPalette={openPalette}
+            onAction={applyNav}
           />
-          <InnerSidebar
-            mode={state.mode}
-            activeTabId={state.activeTabId}
-            highlighted={highlightedItem(state)}
-            onClickItem={onClickItem}
+          <ComparePane
+            label="Concept"
+            pair={pair}
+            source="concept"
+            shortcutLabel={shortcutLabel}
+            onOpenPalette={openPalette}
+            onAction={applyNav}
           />
         </div>
-        <main className="flex min-w-0 flex-1 flex-col" inert={phoneNavOpen ? true : undefined}>
-          <TabBar
-            mode={state.mode}
-            tabs={state.tabs}
-            activeTabId={state.activeTabId}
-            disagree={disagree}
-            onActivate={(tabId) => dispatch({ type: 'activateTab', tabId })}
-            onClose={(tabId) => dispatch({ type: 'closeTab', tabId })}
-            onShortcut={showShortcut}
-          />
-          <ContentView tabId={state.activeTabId} />
-        </main>
-      </div>
+      ) : (
+        <>
+          <Narration text={state.narration} mode={state.mode} />
+
+          <div ref={shellRef} className="relative flex min-h-0 flex-1">
+            {phoneNavOpen && (
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 z-30 bg-foreground/20 md:hidden"
+                onClick={dismissPhoneNav}
+              />
+            )}
+            <div
+              id="erp-phone-nav"
+              ref={phoneNavPanel}
+              tabIndex={phoneNavOpen ? -1 : undefined}
+              aria-label={phoneNavOpen ? 'Seitenleiste' : undefined}
+              className={cn(
+                'contents',
+                phoneNavOpen
+                  ? 'max-md:absolute max-md:inset-y-0 max-md:left-0 max-md:z-40 max-md:flex max-md:w-64 max-md:max-w-full max-md:flex-col max-md:overflow-y-auto max-md:overscroll-contain max-md:border-r max-md:border-sidebar-border max-md:bg-sidebar max-md:outline-none'
+                  : 'max-md:hidden',
+              )}
+            >
+              <Sidebar
+                mode={state.mode}
+                expanded={state.expanded}
+                highlighted={highlightedItem(state)}
+                collapsed={state.sidebarCollapsed}
+                disagree={disagree}
+                shortcutLabel={shortcutLabel}
+                onToggleCollapse={() => applyNav({ type: 'toggleSidebar' })}
+                onClickModule={onClickModule}
+                onClickChevron={(moduleId) => applyNav({ type: 'clickChevron', moduleId })}
+                onClickItem={onClickItem}
+                onOpenPalette={openPalette}
+              />
+              <InnerSidebar
+                mode={state.mode}
+                activeTabId={state.activeTabId}
+                highlighted={highlightedItem(state)}
+                onClickItem={onClickItem}
+              />
+            </div>
+            <main className="flex min-w-0 flex-1 flex-col" inert={phoneNavOpen ? true : undefined}>
+              <TabBar
+                mode={state.mode}
+                tabs={state.tabs}
+                activeTabId={state.activeTabId}
+                disagree={disagree}
+                onActivate={(tabId) => applyNav({ type: 'activateTab', tabId })}
+                onClose={(tabId) => applyNav({ type: 'closeTab', tabId })}
+                onShortcut={showShortcut}
+              />
+              <ContentView tabId={state.activeTabId} />
+            </main>
+          </div>
+        </>
+      )}
       {paletteOpen && (
         <CommandPalette
           context={{
-            mode: state.mode,
-            tabCount: state.tabs.length,
-            sidebarCollapsed: state.sidebarCollapsed,
+            mode: live.mode,
+            view,
+            tabCount: live.tabs.length,
+            sidebarCollapsed: live.sidebarCollapsed,
           }}
           onClose={closePalette}
           onJump={(itemId) => {
-            dispatch({ type: 'jumpTo', itemId })
+            applyNav({ type: 'jumpTo', itemId })
             if (window.matchMedia(PHONE_NAV_QUERY).matches) dismissPhoneNav()
           }}
           onAction={runPaletteAction}
@@ -383,5 +475,62 @@ export function ErpPrototype() {
       {helpOpen && <ShortcutsSheet apple={apple} onClose={closeHelp} />}
       {toast && <ShortcutToast combo={toast.combo} action={toast.action} />}
     </div>
+  )
+}
+
+function ComparePane({
+  label,
+  pair,
+  source,
+  shortcutLabel,
+  onOpenPalette,
+  onAction,
+}: {
+  label: string
+  pair: ComparePair
+  source: Mode
+  shortcutLabel: string
+  onOpenPalette: () => void
+  onAction: (action: NavAction, source: Mode) => void
+}) {
+  const pane = pair[source]
+  return (
+    <section
+      aria-label={label}
+      className="flex min-h-0 min-w-0 flex-1 flex-col border-border max-xl:min-h-[70dvh] xl:border-r xl:last:border-r-0"
+    >
+      <div className="flex min-h-0 flex-1 flex-col xl:hidden">
+        <ErpWorkspace
+          state={pane}
+          dispatch={(action) => onAction(action, source)}
+          shortcutLabel={shortcutLabel}
+          onOpenPalette={onOpenPalette}
+          idPrefix={`${source}-`}
+          showPhoneToggle
+          showNarration
+          paneLabel={label}
+        />
+      </div>
+      <div className="hidden min-h-0 flex-1 flex-col xl:flex">
+        <div className="flex h-10 shrink-0 items-center border-b border-border bg-muted px-3">
+          <p className="min-w-0 truncate text-[13px] font-medium text-foreground">
+            {label}
+            {source === 'concept' && (
+              <span aria-hidden="true" className="ml-1.5 inline-block size-1.5 -translate-y-px rounded-full bg-success" />
+            )}
+          </p>
+        </div>
+        <Narration text={pane.narration} mode={pane.mode} />
+        <ScaledPane>
+          <ErpWorkspace
+            state={pane}
+            dispatch={(action) => onAction(action, source)}
+            shortcutLabel={shortcutLabel}
+            onOpenPalette={onOpenPalette}
+            idPrefix={`${source}-desk-`}
+          />
+        </ScaledPane>
+      </div>
+    </section>
   )
 }

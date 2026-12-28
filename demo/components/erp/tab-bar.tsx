@@ -43,9 +43,11 @@ type Props = {
   onActivate: (tabId: string) => void
   onClose: (tabId: string) => void
   onShortcut?: (combo: string, action: string) => void
+  /** Distinguishes two tab bars when Compare shows both screens. */
+  idPrefix?: string
 }
 
-export function TabBar({ mode, tabs, activeTabId, disagree, onActivate, onClose, onShortcut }: Props) {
+export function TabBar({ mode, tabs, activeTabId, disagree, onActivate, onClose, onShortcut, idPrefix = '' }: Props) {
   const showDisagreement = mode === 'current' && disagree
   const reduceMotion = useReducedMotion() === true
   const slots = useTabSlots(tabs)
@@ -53,7 +55,7 @@ export function TabBar({ mode, tabs, activeTabId, disagree, onActivate, onClose,
   const focusActiveAfterClose = useRef(false)
 
   function focusTab(tabId: string) {
-    document.getElementById(`erp-tab-${tabId}`)?.focus()
+    document.getElementById(`erp-tab-${idPrefix}${tabId}`)?.focus()
   }
 
   function closeTab(tabId: string) {
@@ -135,7 +137,7 @@ export function TabBar({ mode, tabs, activeTabId, disagree, onActivate, onClose,
                 <button
                   type="button"
                   role="tab"
-                  id={`erp-tab-${tab.id}`}
+                  id={`erp-tab-${idPrefix}${tab.id}`}
                   tabIndex={active ? 0 : -1}
                   aria-selected={active}
                   title={active && showDisagreement ? TAB_SIDEBAR_DISAGREEMENT_LABEL : undefined}

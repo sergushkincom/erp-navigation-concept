@@ -1,3 +1,4 @@
+import type { ViewMode } from './compare'
 import { MODULES, type Mode, type NavModule } from './modules'
 
 export type CommandKind = 'screen' | 'action'
@@ -13,6 +14,7 @@ export type CommandTarget = {
 
 export type PaletteContext = {
   mode: Mode
+  view: ViewMode
   tabCount: number
   sidebarCollapsed: boolean
 }
@@ -86,16 +88,19 @@ function action(id: string, label: string, shortcut?: string): CommandTarget {
 /** Actions that make sense in the current demo state. */
 export function commandActions(context: PaletteContext): CommandTarget[] {
   const actions: CommandTarget[] = []
-  if (context.mode !== 'current') {
+  if (context.view !== 'current') {
     actions.push(action('action.mode.current', 'Switch to Current state', 'Alt+1'))
   }
-  if (context.mode !== 'concept') {
+  if (context.view !== 'concept') {
     actions.push(action('action.mode.concept', 'Switch to Concept', 'Alt+2'))
+  }
+  if (context.view !== 'compare') {
+    actions.push(action('action.mode.compare', 'Compare both screens', 'Alt+3'))
   }
   if (context.tabCount > 1) {
     actions.push(action('action.close-tab', 'Close the active tab', 'Delete'))
   }
-  if (context.mode === 'current') {
+  if (context.view === 'current') {
     actions.push(
       action(
         'action.toggle-sidebar',
@@ -220,7 +225,7 @@ export type PaletteResults = {
   screens: CommandMatch[]
 }
 
-const DEFAULT_CONTEXT: PaletteContext = { mode: 'current', tabCount: 1, sidebarCollapsed: false }
+const DEFAULT_CONTEXT: PaletteContext = { mode: 'current', view: 'current', tabCount: 1, sidebarCollapsed: false }
 
 /** Empty query: recent jumps, then actions, then every other screen. A query replaces that with matches. */
 export function paletteResults(

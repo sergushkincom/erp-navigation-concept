@@ -7,6 +7,7 @@ Hosted at https://erp-nav.sergushkin.dev on Cloudflare Pages, static only. Pages
 ## Done
 
 - Current and Concept on one screen. Concept follows the active tab. Current can leave the sidebar behind it.
+- Compare shows both screens side by side. The same click runs on each. On the left the Dashboard tab can stay active while the sidebar remains on Artikelverwaltung with the amber mark. On the right the sidebar highlight moves with the tab. On a phone the two screens stack.
 - Amber mark on the tab and the sidebar when they point at different places. Concept never shows it.
 - The inner sidebar eases open and closed with the active tab. Reduced motion snaps it.
 - A new tab grows from zero width. A closed tab shrinks, and the neighbours slide into the gap. Reduced motion skips the animation.
