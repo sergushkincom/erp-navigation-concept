@@ -85,6 +85,7 @@ export function shortcutGroups(apple = isApplePlatform()): ShortcutGroup[] {
       rows: [
         { keys: ['Alt+1'], action: 'Switch to Current state' },
         { keys: ['Alt+2'], action: 'Switch to Concept' },
+        { keys: ['Alt+3'], action: 'Compare both screens' },
         { keys: ['←', '→'], action: 'Switch mode when the mode switch is focused' },
       ],
     },

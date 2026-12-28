@@ -48,7 +48,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="de" className="h-full bg-background">
-      <body className="flex h-dvh flex-col antialiased">
+      <body className="flex h-dvh flex-col overflow-x-hidden antialiased">
         <div className="flex min-h-0 flex-1 flex-col">{children}</div>
         <SiteFooter />
       </body>

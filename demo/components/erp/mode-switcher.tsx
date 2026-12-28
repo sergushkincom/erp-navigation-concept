@@ -1,13 +1,14 @@
 'use client'
 
 import type { KeyboardEvent } from 'react'
-import type { Mode } from '@/lib/erp/modules'
+import type { ViewMode } from '@/lib/erp/compare'
 import { cn } from '@/lib/utils'
 import { useSlidingIndicator } from './use-sliding-indicator'
 
-const OPTIONS: { value: Mode; label: string; shortcut: string }[] = [
+const OPTIONS: { value: ViewMode; label: string; shortcut: string }[] = [
   { value: 'current', label: 'Current state (today)', shortcut: 'Alt+1' },
   { value: 'concept', label: 'Concept: one source of truth', shortcut: 'Alt+2' },
+  { value: 'compare', label: 'Compare', shortcut: 'Alt+3' },
 ]
 
 const focusRing =
@@ -18,8 +19,8 @@ export function ModeSwitcher({
   onChange,
   onShortcut,
 }: {
-  mode: Mode
-  onChange: (mode: Mode) => void
+  mode: ViewMode
+  onChange: (mode: ViewMode) => void
   onShortcut?: (combo: string, action: string) => void
 }) {
   const { ref, box } = useSlidingIndicator<HTMLDivElement>([mode])
@@ -29,7 +30,9 @@ export function ModeSwitcher({
       return
     }
     event.preventDefault()
-    const next = mode === 'current' ? 'concept' : 'current'
+    const index = OPTIONS.findIndex((opt) => opt.value === mode)
+    const delta = event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1
+    const next = OPTIONS[(index + delta + OPTIONS.length) % OPTIONS.length]!.value
     onChange(next)
     onShortcut?.(event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? '←' : '→', 'Switch mode')
     requestAnimationFrame(() => {

@@ -21,7 +21,16 @@ export function useSlidingIndicator<T extends HTMLElement>(deps: DependencyList)
       if (!target) return setBox(null)
       const r = root.getBoundingClientRect()
       const t = target.getBoundingClientRect()
-      setBox({ top: t.top - r.top + root.scrollTop, left: t.left - r.left, width: t.width, height: t.height })
+      // Compare scales each pane. getBoundingClientRect is in viewport pixels, but
+      // the highlight is placed in the pane's own CSS pixels, so undo that scale.
+      const scaleX = root.offsetWidth > 0 ? r.width / root.offsetWidth : 1
+      const scaleY = root.offsetHeight > 0 ? r.height / root.offsetHeight : 1
+      setBox({
+        top: (t.top - r.top) / scaleY + root.scrollTop,
+        left: (t.left - r.left) / scaleX,
+        width: t.width / scaleX,
+        height: t.height / scaleY,
+      })
     }
     measure()
     const ro = new ResizeObserver(measure)
