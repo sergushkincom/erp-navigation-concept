@@ -32,6 +32,7 @@ export function InnerSidebar({ mode, activeTabId, highlighted, onClickItem }: Pr
   // items) and open records (single items), kept visually distinct.
   return (
     <div
+      data-sketch="inner"
       aria-hidden={open ? undefined : true}
       inert={open ? undefined : true}
       className={cn(

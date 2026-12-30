@@ -254,3 +254,83 @@
     transform: none;
   }
 }
+
+/* Concept as a sketch: handwritten type, paper ground, rough frames. Reduced motion shows the overlay at once. */
+.sketch-concept {
+  --background: #f3ead7;
+  --foreground: #1f2933;
+  --card: #f7f1e3;
+  --card-foreground: #1f2933;
+  --muted: #efe6d4;
+  --muted-foreground: #5c5346;
+  --secondary: #e7dcc4;
+  --secondary-foreground: #1f2933;
+  --border: #c4b59a;
+  --sidebar: #efe4cc;
+  --sidebar-foreground: #1f2933;
+  --sidebar-border: #c4b59a;
+  --sidebar-accent: #e7dcc4;
+  font-family: var(--font-sketch), 'Segoe Print', 'Comic Sans MS', cursive;
+  background-color: #f3ead7;
+  color: #1f2933;
+}
+
+.sketch-concept .sketch-paper {
+  background-color: #f3ead7;
+}
+
+.sketch-label {
+  max-width: 12rem;
+  padding: 0 0.3rem;
+  border-radius: 0.25rem;
+  background: color-mix(in srgb, var(--background) 88%, transparent);
+  font-family: var(--font-sketch), 'Segoe Print', 'Comic Sans MS', cursive;
+  font-size: 17px;
+  line-height: 1.15;
+  text-wrap: pretty;
+}
+
+@media (max-width: 767px) {
+  .sketch-label {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sketch-overlay {
+    animation: sketch-overlay-in 160ms ease-out;
+  }
+}
+
+@keyframes sketch-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) .sketch-concept {
+    --background: #2a261f;
+    --foreground: #f4efe4;
+    --card: #332e26;
+    --card-foreground: #f4efe4;
+    --muted: #332e26;
+    --muted-foreground: #cbbfa8;
+    --secondary: #3b342b;
+    --secondary-foreground: #f4efe4;
+    --border: #6b5e4a;
+    --sidebar: #2f2a23;
+    --sidebar-foreground: #f4efe4;
+    --sidebar-border: #6b5e4a;
+    --sidebar-accent: #3b342b;
+    background-color: #2a261f;
+    color: #f4efe4;
+  }
+
+  :root:not(.light) .sketch-concept .sketch-paper {
+    background-color: #2a261f;
+  }
+}

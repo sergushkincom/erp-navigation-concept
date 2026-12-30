@@ -45,7 +45,8 @@ disagree. What is the smallest change that makes the screen tell one story?
 </table>
 
 **Try it:** the [live demo](https://erp-nav.sergushkin.dev/) has a switch in
-the top right between **Current state** and **Concept**. Every click is narrated:
+the top right between **Current state** and **Concept**, and a **Sketch** toggle
+that redraws Concept as a hand-drawn sketch. Every click is narrated:
 an amber <kbd>Observation</kbd> badge when today's behaviour reproduces a finding, a
 green <kbd>Rule</kbd> badge when the concept applies one. The UI is in German.
 

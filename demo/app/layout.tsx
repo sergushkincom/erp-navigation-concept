@@ -1,6 +1,13 @@
 import type { Metadata, Viewport } from 'next'
+import { Caveat } from 'next/font/google'
 import { SiteFooter } from '@/components/site-footer'
 import './globals.css'
+
+const sketchFont = Caveat({
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-sketch',
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://erp-nav.sergushkin.dev'),
@@ -47,7 +54,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="de" className="h-full bg-background">
+    <html lang="de" className={`h-full bg-background ${sketchFont.variable}`}>
       <body className="flex h-dvh flex-col antialiased">
         <div className="flex min-h-0 flex-1 flex-col">{children}</div>
         <SiteFooter />

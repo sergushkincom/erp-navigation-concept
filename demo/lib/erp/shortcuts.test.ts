@@ -41,7 +41,7 @@ describe('isHelpKey', () => {
 describe('shortcut catalog', () => {
   it('lists the demo hotkeys, including the sheet key', () => {
     const keys = shortcutGroups(true).flatMap((group) => group.rows.flatMap((row) => [...row.keys]))
-    for (const key of ['⌘K', '/', 'Alt+←', 'Alt+→', 'Alt+1', 'Alt+2', '←', '→', 'Home', 'End', 'Delete', 'Backspace', 'Esc', '?']) {
+    for (const key of ['⌘K', '/', 'Alt+←', 'Alt+→', 'Alt+1', 'Alt+2', 'Alt+3', '←', '→', 'Home', 'End', 'Delete', 'Backspace', 'Esc', '?']) {
       assert.equal(keys.includes(key), true, key)
     }
     const other = shortcutGroups(false).flatMap((group) => group.rows.flatMap((row) => [...row.keys]))
