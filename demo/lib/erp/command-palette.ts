@@ -15,6 +15,7 @@ export type PaletteContext = {
   mode: Mode
   tabCount: number
   sidebarCollapsed: boolean
+  sketch: boolean
 }
 
 export type CommandMatch = {
@@ -103,6 +104,13 @@ export function commandActions(context: PaletteContext): CommandTarget[] {
       ),
     )
   }
+  actions.push(
+    action(
+      context.sketch ? 'action.sketch.off' : 'action.sketch.on',
+      context.sketch ? 'Turn Sketch off' : 'Turn Sketch on',
+      'Alt+3',
+    ),
+  )
   return actions
 }
 
@@ -220,7 +228,7 @@ export type PaletteResults = {
   screens: CommandMatch[]
 }
 
-const DEFAULT_CONTEXT: PaletteContext = { mode: 'current', tabCount: 1, sidebarCollapsed: false }
+const DEFAULT_CONTEXT: PaletteContext = { mode: 'current', tabCount: 1, sidebarCollapsed: false, sketch: false }
 
 /** Empty query: recent jumps, then actions, then every other screen. A query replaces that with matches. */
 export function paletteResults(

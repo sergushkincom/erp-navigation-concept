@@ -14,6 +14,8 @@ import { Narration } from './narration'
 import { ShortcutToast } from './shortcut-toast'
 import { ShortcutsSheet } from './shortcuts-sheet'
 import { Sidebar } from './sidebar'
+import { SketchOverlay } from './sketch-overlay'
+import { SketchToggle } from './sketch-toggle'
 import { TabBar } from './tab-bar'
 import { useModeFlip } from './use-mode-flip'
 
@@ -27,6 +29,7 @@ export function ErpPrototype() {
   const [state, dispatch] = useReducer(navReducer, initialNavState)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
+  const [sketch, setSketch] = useState(false)
   const [phoneNavOpen, setPhoneNavOpen] = useState(false)
   const [shortcutLabel, setShortcutLabel] = useState('Ctrl+K')
   const [apple, setApple] = useState(false)
@@ -42,6 +45,7 @@ export function ErpPrototype() {
   const toastSeq = useRef(0)
   const disagree = tabAndSidebarDisagree(state)
   const shellRef = useModeFlip(state.mode)
+  const sketchOn = sketch && state.mode === 'concept'
 
   useEffect(() => {
     setShortcutLabel(modKLabel())
@@ -116,6 +120,13 @@ export function ErpPrototype() {
     else if (actionId === 'action.mode.concept') dispatch({ type: 'setMode', mode: 'concept' })
     else if (actionId === 'action.close-tab' && state.activeTabId) dispatch({ type: 'closeTab', tabId: state.activeTabId })
     else if (actionId === 'action.toggle-sidebar') dispatch({ type: 'toggleSidebar' })
+    else if (actionId === 'action.sketch.on') turnSketch(true)
+    else if (actionId === 'action.sketch.off') turnSketch(false)
+  }
+
+  function turnSketch(next: boolean) {
+    setSketch(next)
+    if (next && state.mode !== 'concept') dispatch({ type: 'setMode', mode: 'concept' })
   }
 
   useEffect(() => {
@@ -183,6 +194,13 @@ export function ErpPrototype() {
           showShortcut('Alt+2', 'Concept mode')
           return
         }
+        if (event.key === '3') {
+          event.preventDefault()
+          const next = !sketch
+          turnSketch(next)
+          showShortcut('Alt+3', next ? 'Sketch on' : 'Sketch off')
+          return
+        }
         if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
           const next = neighbourId(
             state.tabs.map((tab) => tab.id),
@@ -198,7 +216,7 @@ export function ErpPrototype() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [paletteOpen, helpOpen, shortcutLabel, state.tabs, state.activeTabId])
+  }, [paletteOpen, helpOpen, shortcutLabel, sketch, state.mode, state.tabs, state.activeTabId])
 
   useEffect(() => {
     const query = window.matchMedia('(min-width: 768px)')
@@ -299,7 +317,8 @@ export function ErpPrototype() {
           <span aria-hidden="true">?</span>
           <span className="sr-only">Keyboard shortcuts</span>
         </button>
-        <div className="ml-auto shrink-0 max-md:ml-0 max-md:w-full">
+        <div className="ml-auto flex shrink-0 items-center gap-2 max-md:ml-0 max-md:w-full max-md:flex-wrap">
+          <SketchToggle pressed={sketch} onToggle={() => turnSketch(!sketch)} />
           <ModeSwitcher
             mode={state.mode}
             onChange={(mode) => dispatch({ type: 'setMode', mode })}
@@ -308,9 +327,10 @@ export function ErpPrototype() {
         </div>
       </header>
 
-      <Narration text={state.narration} mode={state.mode} />
+      <div className={cn('flex min-h-0 flex-1 flex-col', sketchOn && 'sketch-concept sketch-paper')}>
+        <Narration text={state.narration} mode={state.mode} />
 
-      <div ref={shellRef} className="relative flex min-h-0 flex-1">
+        <div ref={shellRef} className="relative flex min-h-0 flex-1">
         {phoneNavOpen && (
           <div
             aria-hidden="true"
@@ -363,6 +383,11 @@ export function ErpPrototype() {
           />
           <ContentView tabId={state.activeTabId} />
         </main>
+          <SketchOverlay
+            active={sketchOn}
+            watch={`${state.activeTabId ?? ''}:${state.tabs.map((tab) => tab.id).join(',')}:${phoneNavOpen}:${state.expanded.join(',')}`}
+          />
+        </div>
       </div>
       {paletteOpen && (
         <CommandPalette
@@ -370,6 +395,7 @@ export function ErpPrototype() {
             mode: state.mode,
             tabCount: state.tabs.length,
             sidebarCollapsed: state.sidebarCollapsed,
+            sketch,
           }}
           onClose={closePalette}
           onJump={(itemId) => {

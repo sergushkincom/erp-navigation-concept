@@ -93,22 +93,22 @@ describe('recent jumps', () => {
 
 describe('palette actions', () => {
   it('lists the mode switch, close tab, and sidebar actions that apply now', () => {
-    const current = commandActions({ mode: 'current', tabCount: 1, sidebarCollapsed: false }).map((item) => item.id)
-    assert.deepEqual(current, ['action.mode.concept', 'action.toggle-sidebar'])
+    const current = commandActions({ mode: 'current', tabCount: 1, sidebarCollapsed: false, sketch: false }).map((item) => item.id)
+    assert.deepEqual(current, ['action.mode.concept', 'action.toggle-sidebar', 'action.sketch.on'])
 
-    const concept = commandActions({ mode: 'concept', tabCount: 3, sidebarCollapsed: false }).map((item) => item.id)
-    assert.deepEqual(concept, ['action.mode.current', 'action.close-tab'])
+    const concept = commandActions({ mode: 'concept', tabCount: 3, sidebarCollapsed: false, sketch: true }).map((item) => item.id)
+    assert.deepEqual(concept, ['action.mode.current', 'action.close-tab', 'action.sketch.off'])
   })
 
   it('finds an action by name and keeps screens in their own group', () => {
-    const results = paletteResults('concept', [], { mode: 'current', tabCount: 2, sidebarCollapsed: false })
+    const results = paletteResults('concept', [], { mode: 'current', tabCount: 2, sidebarCollapsed: false, sketch: false })
     assert.equal(results.actions[0]?.target.id, 'action.mode.concept')
     assert.equal(
       results.screens.some((match) => match.target.kind === 'action'),
       false,
     )
     assert.equal(
-      paletteResults('', [], { mode: 'current', tabCount: 1, sidebarCollapsed: true }).actions[1]?.target.label,
+      paletteResults('', [], { mode: 'current', tabCount: 1, sidebarCollapsed: true, sketch: false }).actions[1]?.target.label,
       'Expand the sidebar',
     )
   })

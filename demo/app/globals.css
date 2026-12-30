@@ -254,3 +254,137 @@
     transform: none;
   }
 }
+
+/* Concept as a sketch: notebook paper, graphite lines, one marker accent. Reduced motion shows the overlay at once. */
+.sketch-concept {
+  --background: #f7f3ea;
+  --foreground: #3a342c;
+  --card: #fbf8f1;
+  --card-foreground: #3a342c;
+  --muted: #f3eee3;
+  --muted-foreground: #6b6256;
+  --secondary: #efe8d8;
+  --secondary-foreground: #3a342c;
+  --border: #d9d0c0;
+  --sidebar: #f4efe4;
+  --sidebar-foreground: #3a342c;
+  --sidebar-border: #d9d0c0;
+  --sidebar-primary: transparent;
+  --sidebar-primary-foreground: #9a3412;
+  --sidebar-accent: #efe8d8;
+  --sketch-ink: #3f3a34;
+  --sketch-hatch: rgba(63, 58, 52, 0.14);
+  --sketch-accent: #c2410c;
+  --sketch-accent-hatch: rgba(194, 65, 12, 0.2);
+  --sketch-paper: #f7f3ea;
+  font-family: var(--font-sketch), 'Segoe Print', 'Comic Sans MS', cursive;
+  color: #3a342c;
+  background-color: var(--sketch-paper);
+  background-image:
+    radial-gradient(rgba(90, 78, 58, 0.055) 0.55px, transparent 0.7px),
+    linear-gradient(rgba(120, 104, 78, 0.045) 1px, transparent 1px);
+  background-size: 8px 8px, 100% 28px;
+}
+
+.sketch-concept .sketch-paper {
+  background-color: transparent;
+}
+
+.sketch-concept [data-flip="sidebar"],
+.sketch-concept [data-flip="tabbar"],
+.sketch-concept [data-flip="content"],
+.sketch-concept [data-sketch="inner"],
+.sketch-concept aside {
+  background-color: transparent;
+}
+
+.sketch-concept [data-flip="sidebar"],
+.sketch-concept [data-flip="tabbar"],
+.sketch-concept [data-flip="content"],
+.sketch-concept aside,
+.sketch-concept [role="tablist"] {
+  border-color: transparent;
+}
+
+.sketch-concept [role="status"] {
+  background: transparent;
+  border-color: color-mix(in srgb, var(--sketch-ink) 18%, transparent);
+  color: var(--sketch-ink);
+}
+
+.sketch-concept [role="status"] .text-foreground\/80,
+.sketch-concept [role="status"] .text-muted-foreground {
+  color: var(--sketch-ink);
+}
+
+.sketch-label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  max-width: 13rem;
+  padding: 0 0.15rem;
+  color: var(--sketch-ink);
+  font-family: var(--font-sketch-note), var(--font-sketch), 'Segoe Print', cursive;
+  font-size: 17px;
+  line-height: 1.2;
+  text-wrap: pretty;
+}
+
+.sketch-mark {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .sketch-label {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sketch-overlay svg path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: sketch-draw 640ms ease-out forwards;
+  }
+}
+
+@keyframes sketch-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) .sketch-concept {
+    --background: #1b1916;
+    --foreground: #e7e0d2;
+    --card: #221f1b;
+    --card-foreground: #e7e0d2;
+    --muted: #221f1b;
+    --muted-foreground: #b7ad9c;
+    --secondary: #2a2621;
+    --secondary-foreground: #e7e0d2;
+    --border: #4a4338;
+    --sidebar: #1e1c18;
+    --sidebar-foreground: #e7e0d2;
+    --sidebar-border: #4a4338;
+    --sidebar-primary: transparent;
+    --sidebar-primary-foreground: #fdba74;
+    --sidebar-accent: #2a2621;
+    --sketch-ink: #ddd4c4;
+    --sketch-hatch: rgba(221, 212, 196, 0.14);
+    --sketch-accent: #fb923c;
+    --sketch-accent-hatch: rgba(251, 146, 60, 0.22);
+    --sketch-paper: #1b1916;
+    --success-soft: #2a2621;
+    --warning-soft: #2a2621;
+    --danger-soft: #2a2621;
+    --info-soft: #2a2621;
+    color: #e7e0d2;
+    background-color: var(--sketch-paper);
+    background-image:
+      radial-gradient(rgba(231, 224, 210, 0.05) 0.55px, transparent 0.7px),
+      linear-gradient(rgba(231, 224, 210, 0.04) 1px, transparent 1px);
+    background-size: 8px 8px, 100% 28px;
+  }
+}
