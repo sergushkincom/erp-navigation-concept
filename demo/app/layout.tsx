@@ -1,11 +1,18 @@
 import type { Metadata, Viewport } from 'next'
-import { Caveat } from 'next/font/google'
+import { Caveat, Kalam } from 'next/font/google'
 import { SiteFooter } from '@/components/site-footer'
 import './globals.css'
 
-const sketchFont = Caveat({
+const sketchFont = Kalam({
   subsets: ['latin', 'latin-ext'],
+  weight: ['400', '700'],
   variable: '--font-sketch',
+  display: 'swap',
+})
+
+const sketchNoteFont = Caveat({
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-sketch-note',
   display: 'swap',
 })
 
@@ -54,7 +61,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="de" className={`h-full bg-background ${sketchFont.variable}`}>
+    <html lang="de" className={`h-full bg-background ${sketchFont.variable} ${sketchNoteFont.variable}`}>
       <body className="flex h-dvh flex-col antialiased">
         <div className="flex min-h-0 flex-1 flex-col">{children}</div>
         <SiteFooter />

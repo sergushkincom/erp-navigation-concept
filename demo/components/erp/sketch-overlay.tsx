@@ -6,12 +6,13 @@ import {
   arrowHead,
   boxVisible,
   sketchCallouts,
+  sketchHatch,
   sketchStroke,
   type SketchBox,
   type SketchCallout,
 } from '@/lib/erp/sketch'
 
-type Frame = { id: string; seed: number; box: SketchBox }
+type Frame = { id: string; seed: number; box: SketchBox; hatch?: boolean; accent?: boolean }
 
 function readBox(root: DOMRect, el: Element | null): SketchBox | null {
   if (!el) return null
@@ -24,32 +25,49 @@ function readBox(root: DOMRect, el: Element | null): SketchBox | null {
   }
 }
 
-function inkColor(node: HTMLElement): string {
-  return getComputedStyle(node).color || '#1f2933'
+function token(node: Element, name: string, fallback: string): string {
+  const value = getComputedStyle(node).getPropertyValue(name).trim()
+  return value || fallback
+}
+
+function prepareDraw(svg: SVGSVGElement) {
+  svg.querySelectorAll('path').forEach((path) => {
+    path.setAttribute('pathLength', '1')
+  })
 }
 
 function drawScene(
   svg: SVGSVGElement,
   frames: Frame[],
   callouts: SketchCallout[],
-  stroke: string,
+  ink: string,
+  hatch: string,
+  accent: string,
+  accentHatch: string,
 ) {
   while (svg.firstChild) svg.removeChild(svg.firstChild)
   const rc = rough.svg(svg)
 
   for (const frame of frames) {
     if (!boxVisible(frame.box)) continue
-    const pad = 5
+    const pad = frame.accent ? 2 : 5
+    const stroke = frame.accent ? accent : ink
+    const options = frame.hatch
+      ? sketchHatch(frame.seed, stroke, frame.accent ? accentHatch : hatch)
+      : sketchStroke(frame.seed, stroke)
     svg.appendChild(
-      rc.rectangle(frame.box.x + pad, frame.box.y + pad, Math.max(frame.box.width - pad * 2, 4), Math.max(frame.box.height - pad * 2, 4), {
-        ...sketchStroke(frame.seed, stroke),
-        fill: 'none',
-      }),
+      rc.rectangle(
+        frame.box.x + pad,
+        frame.box.y + pad,
+        Math.max(frame.box.width - pad * 2, 4),
+        Math.max(frame.box.height - pad * 2, 4),
+        options,
+      ),
     )
   }
 
   callouts.forEach((callout, index) => {
-    const options = sketchStroke(21 + index * 7, stroke)
+    const options = sketchStroke(21 + index * 7, index === 0 ? accent : ink)
     svg.appendChild(
       rc.curve(
         [
@@ -61,13 +79,27 @@ function drawScene(
       ),
     )
     const head = arrowHead(callout.via, callout.to)
+    svg.appendChild(rc.line(head[1].x, head[1].y, head[0].x, head[0].y, options))
+    svg.appendChild(rc.line(head[2].x, head[2].y, head[0].x, head[0].y, options))
+    svg.appendChild(rc.ellipse(callout.markAt.x, callout.markAt.y, 16, 16, sketchStroke(40 + index, ink)))
+    const mark = document.createElementNS('http://www.w3.org/2000/svg', 'text')
+    mark.setAttribute('x', String(callout.markAt.x))
+    mark.setAttribute('y', String(callout.markAt.y + 4))
+    mark.setAttribute('text-anchor', 'middle')
+    mark.setAttribute('fill', ink)
+    mark.setAttribute('font-size', '11')
+    mark.setAttribute('font-family', 'Caveat, Kalam, cursive')
+    mark.textContent = callout.mark
+    svg.appendChild(mark)
     svg.appendChild(
-      rc.polygon(
-        head.map((point) => [point.x, point.y]),
-        { ...options, fill: stroke, fillStyle: 'solid' },
-      ),
+      rc.line(callout.labelAt.x, callout.labelAt.y + 16, callout.labelAt.x + 108, callout.labelAt.y + 17, {
+        ...sketchStroke(50 + index, ink),
+        strokeWidth: 0.9,
+      }),
     )
   })
+
+  prepareDraw(svg)
 }
 
 /**
@@ -109,13 +141,24 @@ export function SketchOverlay({ active, watch }: { active: boolean; watch: strin
       const sidebarFoot = readBox(hostBox, sidebarItems.item(sidebarItems.length - 1))
 
       const frames: Frame[] = [
-        { id: 'sidebar', seed: 11, box: sidebar ?? { x: 0, y: 0, width: 0, height: 0 } },
-        { id: 'inner', seed: 19, box: inner ?? { x: 0, y: 0, width: 0, height: 0 } },
+        { id: 'sidebar', seed: 11, box: sidebar ?? { x: 0, y: 0, width: 0, height: 0 }, hatch: true },
+        { id: 'inner', seed: 19, box: inner ?? { x: 0, y: 0, width: 0, height: 0 }, hatch: true },
         { id: 'tabbar', seed: 29, box: tabbar ?? { x: 0, y: 0, width: 0, height: 0 } },
         { id: 'content', seed: 37, box: content ?? { x: 0, y: 0, width: 0, height: 0 } },
+        { id: 'highlight', seed: 43, box: highlight ?? { x: 0, y: 0, width: 0, height: 0 }, hatch: true, accent: true },
+        { id: 'tab', seed: 47, box: activeTab ?? { x: 0, y: 0, width: 0, height: 0 }, hatch: true, accent: true },
       ]
+      const paper = root.closest('.sketch-concept') ?? root
       const next = sketchCallouts({ sidebar, highlight, tabbar, activeTab, sidebarFoot })
-      drawScene(svg, frames, next, inkColor(root))
+      drawScene(
+        svg,
+        frames,
+        next,
+        token(paper, '--sketch-ink', '#3f3a34'),
+        token(paper, '--sketch-hatch', 'rgba(63, 58, 52, 0.16)'),
+        token(paper, '--sketch-accent', '#c2410c'),
+        token(paper, '--sketch-accent-hatch', 'rgba(194, 65, 12, 0.22)'),
+      )
       setCallouts(next)
     }
 
@@ -125,8 +168,11 @@ export function SketchOverlay({ active, watch }: { active: boolean; watch: strin
     }
 
     paint()
+    void document.fonts?.ready.then(schedule)
     const observer = new ResizeObserver(schedule)
     observer.observe(host)
+    const paper = host.closest('.sketch-concept')
+    if (paper) observer.observe(paper)
     host.querySelectorAll('[data-flip], [data-sketch="inner"], [role="tab"]').forEach((el) => observer.observe(el))
     window.addEventListener('resize', schedule)
     return () => {
@@ -153,7 +199,7 @@ export function SketchOverlay({ active, watch }: { active: boolean; watch: strin
       {callouts.map((callout) => (
         <p
           key={callout.id}
-          className="sketch-label absolute text-[17px] leading-tight text-foreground"
+          className="sketch-label absolute text-foreground"
           style={{ left: callout.labelAt.x, top: callout.labelAt.y }}
         >
           {callout.label}

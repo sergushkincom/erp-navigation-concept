@@ -41,8 +41,9 @@ describe('sketch stroke', () => {
     const stroke = sketchStroke(7, '#1f2933')
     assert.equal(stroke.seed, 7)
     assert.equal(stroke.stroke, '#1f2933')
-    assert.ok(stroke.roughness > 1)
-    assert.ok(stroke.strokeWidth < 2)
+    assert.ok(stroke.roughness < 1)
+    assert.equal(stroke.disableMultiStroke, true)
+    assert.ok(stroke.strokeWidth < 1.2)
   })
 
   it('builds a three-point arrowhead that ends on the target', () => {

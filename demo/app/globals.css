@@ -255,39 +255,83 @@
   }
 }
 
-/* Concept as a sketch: handwritten type, paper ground, rough frames. Reduced motion shows the overlay at once. */
+/* Concept as a sketch: notebook paper, graphite lines, one marker accent. Reduced motion shows the overlay at once. */
 .sketch-concept {
-  --background: #f3ead7;
-  --foreground: #1f2933;
-  --card: #f7f1e3;
-  --card-foreground: #1f2933;
-  --muted: #efe6d4;
-  --muted-foreground: #5c5346;
-  --secondary: #e7dcc4;
-  --secondary-foreground: #1f2933;
-  --border: #c4b59a;
-  --sidebar: #efe4cc;
-  --sidebar-foreground: #1f2933;
-  --sidebar-border: #c4b59a;
-  --sidebar-accent: #e7dcc4;
+  --background: #f7f3ea;
+  --foreground: #3a342c;
+  --card: #fbf8f1;
+  --card-foreground: #3a342c;
+  --muted: #f3eee3;
+  --muted-foreground: #6b6256;
+  --secondary: #efe8d8;
+  --secondary-foreground: #3a342c;
+  --border: #d9d0c0;
+  --sidebar: #f4efe4;
+  --sidebar-foreground: #3a342c;
+  --sidebar-border: #d9d0c0;
+  --sidebar-primary: transparent;
+  --sidebar-primary-foreground: #9a3412;
+  --sidebar-accent: #efe8d8;
+  --sketch-ink: #3f3a34;
+  --sketch-hatch: rgba(63, 58, 52, 0.14);
+  --sketch-accent: #c2410c;
+  --sketch-accent-hatch: rgba(194, 65, 12, 0.2);
+  --sketch-paper: #f7f3ea;
   font-family: var(--font-sketch), 'Segoe Print', 'Comic Sans MS', cursive;
-  background-color: #f3ead7;
-  color: #1f2933;
+  color: #3a342c;
+  background-color: var(--sketch-paper);
+  background-image:
+    radial-gradient(rgba(90, 78, 58, 0.055) 0.55px, transparent 0.7px),
+    linear-gradient(rgba(120, 104, 78, 0.045) 1px, transparent 1px);
+  background-size: 8px 8px, 100% 28px;
 }
 
 .sketch-concept .sketch-paper {
-  background-color: #f3ead7;
+  background-color: transparent;
+}
+
+.sketch-concept [data-flip="sidebar"],
+.sketch-concept [data-flip="tabbar"],
+.sketch-concept [data-flip="content"],
+.sketch-concept [data-sketch="inner"],
+.sketch-concept aside {
+  background-color: transparent;
+}
+
+.sketch-concept [data-flip="sidebar"],
+.sketch-concept [data-flip="tabbar"],
+.sketch-concept [data-flip="content"],
+.sketch-concept aside,
+.sketch-concept [role="tablist"] {
+  border-color: transparent;
+}
+
+.sketch-concept [role="status"] {
+  background: transparent;
+  border-color: color-mix(in srgb, var(--sketch-ink) 18%, transparent);
+  color: var(--sketch-ink);
+}
+
+.sketch-concept [role="status"] .text-foreground\/80,
+.sketch-concept [role="status"] .text-muted-foreground {
+  color: var(--sketch-ink);
 }
 
 .sketch-label {
-  max-width: 12rem;
-  padding: 0 0.3rem;
-  border-radius: 0.25rem;
-  background: color-mix(in srgb, var(--background) 88%, transparent);
-  font-family: var(--font-sketch), 'Segoe Print', 'Comic Sans MS', cursive;
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  max-width: 13rem;
+  padding: 0 0.15rem;
+  color: var(--sketch-ink);
+  font-family: var(--font-sketch-note), var(--font-sketch), 'Segoe Print', cursive;
   font-size: 17px;
-  line-height: 1.15;
+  line-height: 1.2;
   text-wrap: pretty;
+}
+
+.sketch-mark {
+  display: none;
 }
 
 @media (max-width: 767px) {
@@ -297,40 +341,50 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .sketch-overlay {
-    animation: sketch-overlay-in 160ms ease-out;
+  .sketch-overlay svg path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: sketch-draw 640ms ease-out forwards;
   }
 }
 
-@keyframes sketch-overlay-in {
-  from {
-    opacity: 0;
-  }
+@keyframes sketch-draw {
   to {
-    opacity: 1;
+    stroke-dashoffset: 0;
   }
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not(.light) .sketch-concept {
-    --background: #2a261f;
-    --foreground: #f4efe4;
-    --card: #332e26;
-    --card-foreground: #f4efe4;
-    --muted: #332e26;
-    --muted-foreground: #cbbfa8;
-    --secondary: #3b342b;
-    --secondary-foreground: #f4efe4;
-    --border: #6b5e4a;
-    --sidebar: #2f2a23;
-    --sidebar-foreground: #f4efe4;
-    --sidebar-border: #6b5e4a;
-    --sidebar-accent: #3b342b;
-    background-color: #2a261f;
-    color: #f4efe4;
-  }
-
-  :root:not(.light) .sketch-concept .sketch-paper {
-    background-color: #2a261f;
+    --background: #1b1916;
+    --foreground: #e7e0d2;
+    --card: #221f1b;
+    --card-foreground: #e7e0d2;
+    --muted: #221f1b;
+    --muted-foreground: #b7ad9c;
+    --secondary: #2a2621;
+    --secondary-foreground: #e7e0d2;
+    --border: #4a4338;
+    --sidebar: #1e1c18;
+    --sidebar-foreground: #e7e0d2;
+    --sidebar-border: #4a4338;
+    --sidebar-primary: transparent;
+    --sidebar-primary-foreground: #fdba74;
+    --sidebar-accent: #2a2621;
+    --sketch-ink: #ddd4c4;
+    --sketch-hatch: rgba(221, 212, 196, 0.14);
+    --sketch-accent: #fb923c;
+    --sketch-accent-hatch: rgba(251, 146, 60, 0.22);
+    --sketch-paper: #1b1916;
+    --success-soft: #2a2621;
+    --warning-soft: #2a2621;
+    --danger-soft: #2a2621;
+    --info-soft: #2a2621;
+    color: #e7e0d2;
+    background-color: var(--sketch-paper);
+    background-image:
+      radial-gradient(rgba(231, 224, 210, 0.05) 0.55px, transparent 0.7px),
+      linear-gradient(rgba(231, 224, 210, 0.04) 1px, transparent 1px);
+    background-size: 8px 8px, 100% 28px;
   }
 }
