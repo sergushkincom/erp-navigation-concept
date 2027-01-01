@@ -1,0 +1,425 @@
+/* Concept content only. Current keeps the existing dashboard. */
+
+.concept-surface {
+  --c-bg: #ffffff;
+  --c-fg: #111111;
+  --c-muted: #6b7280;
+  --c-line: #eaeaea;
+  --c-hover: #f5f5f5;
+  --c-accent: #2563eb;
+  --c-bar: #d4d4d4;
+  --c-bar-fill: #525252;
+  --c-shortage: #b42318;
+  --c-inverse: #ffffff;
+  color-scheme: light;
+  background: var(--c-bg);
+  color: var(--c-fg);
+  font-family: inherit;
+}
+
+@media (prefers-color-scheme: dark) {
+  .concept-surface {
+    --c-bg: #0a0a0a;
+    --c-fg: #ededed;
+    --c-muted: #a1a1a1;
+    --c-line: #262626;
+    --c-hover: #171717;
+    --c-accent: #3b82f6;
+    --c-bar: #2a2a2a;
+    --c-bar-fill: #a3a3a3;
+    --c-shortage: #f97066;
+    --c-inverse: #0a0a0a;
+    color-scheme: dark;
+  }
+}
+
+.concept-surface :focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+}
+
+.concept-page {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.concept-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.concept-kicker {
+  margin: 0 0 6px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--c-muted);
+}
+
+.concept-title-row h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 560;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.concept-title-row h1 button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: inherit;
+  font: inherit;
+}
+
+.concept-meta {
+  margin: 0;
+  font-size: 13px;
+  color: var(--c-muted);
+}
+
+.concept-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.concept-tools button {
+  display: flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--c-muted);
+}
+
+.concept-tools button:hover {
+  background: var(--c-hover);
+  color: var(--c-fg);
+}
+
+.concept-metrics {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  border-top: 1px solid var(--c-line);
+  border-bottom: 1px solid var(--c-line);
+}
+
+@media (min-width: 640px) {
+  .concept-metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 1100px) {
+  .concept-metrics {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.concept-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.concept-metric:last-child {
+  border-bottom: 0;
+}
+
+@media (min-width: 640px) {
+  .concept-metric {
+    padding: 20px 24px 20px 0;
+  }
+
+  .concept-metric:nth-child(odd) {
+    padding-right: 24px;
+    border-right: 1px solid var(--c-line);
+  }
+
+  .concept-metric:nth-child(even) {
+    padding-left: 24px;
+  }
+
+  .concept-metric:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .concept-metric:nth-child(n + 3) {
+    border-bottom: 0;
+  }
+}
+
+@media (min-width: 1100px) {
+  .concept-metric,
+  .concept-metric:nth-child(odd),
+  .concept-metric:nth-child(even) {
+    padding: 24px 24px 24px 0;
+    border-right: 1px solid var(--c-line);
+    border-bottom: 0;
+  }
+
+  .concept-metric:nth-child(n + 2) {
+    padding-left: 24px;
+  }
+
+  .concept-metric:last-child {
+    border-right: 0;
+    padding-right: 0;
+  }
+}
+
+.concept-metric dt {
+  font-size: 13px;
+  color: var(--c-muted);
+}
+
+.concept-metric dd {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 560;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.concept-metric p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--c-muted);
+}
+
+.concept-block {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.concept-block h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 560;
+  letter-spacing: -0.01em;
+}
+
+.concept-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--c-muted);
+}
+
+.concept-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 40px;
+}
+
+@media (min-width: 1100px) {
+  .concept-grid-2 {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .concept-grid-3 {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+
+.concept-scroll {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.concept-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.concept-table caption {
+  caption-side: top;
+  padding: 0 0 10px;
+  text-align: left;
+  font-size: 13px;
+  color: var(--c-muted);
+}
+
+.concept-table th,
+.concept-table td {
+  border-bottom: 1px solid var(--c-line);
+  padding: 10px 20px 10px 0;
+  text-align: left;
+  vertical-align: baseline;
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.concept-table th:last-child,
+.concept-table td:last-child {
+  padding-right: 0;
+}
+
+.concept-table thead th {
+  padding-top: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--c-muted);
+}
+
+.concept-table tbody th,
+.concept-table tfoot th {
+  font-weight: 500;
+  color: var(--c-fg);
+  white-space: normal;
+}
+
+.concept-table tfoot td,
+.concept-table tfoot th {
+  border-bottom: 0;
+  font-weight: 560;
+}
+
+.concept-table .num {
+  text-align: right;
+}
+
+.concept-table .shortage,
+.concept-shortage {
+  color: var(--c-shortage);
+}
+
+.concept-bar {
+  display: block;
+  height: 4px;
+  min-width: 48px;
+  background: var(--c-bar);
+}
+
+.concept-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--c-bar-fill);
+}
+
+.concept-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.concept-seg button {
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  padding: 0 0 6px;
+  color: var(--c-muted);
+  font: inherit;
+  font-size: 13px;
+}
+
+.concept-seg button[aria-pressed="true"] {
+  border-bottom-color: var(--c-fg);
+  color: var(--c-fg);
+}
+
+.concept-seg button:hover {
+  color: var(--c-fg);
+}
+
+.concept-screen {
+  color: var(--c-fg);
+}
+
+.concept-screen h1,
+.concept-screen h2,
+.concept-screen legend,
+.concept-screen label,
+.concept-screen p,
+.concept-screen span,
+.concept-screen td,
+.concept-screen th,
+.concept-screen button,
+.concept-screen input {
+  color: inherit;
+}
+
+.concept-screen [class*="bg-card"],
+.concept-screen [class*="bg-secondary"],
+.concept-screen [class*="bg-muted"] {
+  background-color: var(--c-bg);
+}
+
+.concept-screen [class*="border-border"] {
+  border-color: var(--c-line);
+}
+
+.concept-screen [class*="text-muted-foreground"],
+.concept-screen [class*="text-primary"] {
+  color: var(--c-muted);
+}
+
+.concept-screen [class*="text-success"],
+.concept-screen [class*="text-warning"],
+.concept-screen [class*="text-info"],
+.concept-screen [class*="text-danger"] {
+  color: var(--c-fg);
+}
+
+.concept-screen [class*="bg-success"],
+.concept-screen [class*="bg-warning"],
+.concept-screen [class*="bg-info"],
+.concept-screen [class*="bg-danger"],
+.concept-screen [class*="bg-primary"] {
+  background-color: transparent;
+  border-color: var(--c-line);
+  color: var(--c-muted);
+}
+
+.concept-screen [class*="bg-foreground"] {
+  background-color: var(--c-fg);
+  color: var(--c-inverse);
+}
+
+.concept-screen [class*="bg-foreground"] * {
+  color: var(--c-inverse);
+}
+
+.concept-screen .overflow-x-auto {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.concept-screen table th,
+.concept-screen table td {
+  height: 40px;
+  border-right: 0;
+  border-bottom: 1px solid var(--c-line);
+  font-size: 13px;
+}
+
+.concept-screen .concept-shortage,
+.concept-screen .concept-shortage * {
+  color: var(--c-shortage);
+}
+
+.concept-empty {
+  padding: 8px 0;
+}
+
+.concept-empty .rounded {
+  border-radius: 2px;
+  background: var(--c-line);
+}

@@ -361,7 +361,7 @@ export function ErpPrototype() {
             onClose={(tabId) => dispatch({ type: 'closeTab', tabId })}
             onShortcut={showShortcut}
           />
-          <ContentView tabId={state.activeTabId} />
+          <ContentView tabId={state.activeTabId} mode={state.mode} />
         </main>
       </div>
       {paletteOpen && (
