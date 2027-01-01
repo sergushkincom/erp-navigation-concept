@@ -18,9 +18,9 @@ function Th({ children, className, kebab = true }: { children?: React.ReactNode;
 }
 
 export function ArtikelListe({ title, mode = 'current' }: { title: string; mode?: Mode }) {
-  const ledger = mode === 'concept'
+  const concept = mode === 'concept'
   return (
-    <div className={cn('flex flex-col gap-5', ledger && 'ledger-screen')}>
+    <div className={cn('flex flex-col gap-5', concept && 'concept-screen')}>
       <Crumb icon={LayoutGrid}>Artikelübersicht</Crumb>
 
       {/* Title row */}
@@ -98,9 +98,9 @@ export function ArtikelListe({ title, mode = 'current' }: { title: string; mode?
                 </td>
                 <td className={td}>{a.name}</td>
                 <td className={`${td} tabular-nums`}>{eur(a.preisNetto)}</td>
-                <td className={cn(`${td} tabular-nums`, ledger && KNAPP.has(a.name) && 'ledger-shortage')}>
+                <td className={cn(`${td} tabular-nums`, concept && KNAPP.has(a.name) && 'concept-shortage')}>
                   {a.bestand}
-                  {ledger && KNAPP.has(a.name) ? ' · knapp' : ''}
+                  {concept && KNAPP.has(a.name) ? ' · knapp' : ''}
                 </td>
                 <td className={td}>
                   <FakeCheckbox label={`${a.name} aktiv`} />

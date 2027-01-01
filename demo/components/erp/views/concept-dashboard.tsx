@@ -15,7 +15,7 @@ import {
   eurShort,
   summe,
 } from '@/lib/erp/mock-data'
-import './ledger.css'
+import './concept.css'
 
 const ZEITRAEUME = ['Letzte 6 Monate', 'Ganzes Jahr'] as const
 const RANGLISTEN = ['Kunden', 'Artikel'] as const
@@ -39,7 +39,7 @@ function Segmented<T extends string>({
   onChange: (option: T) => void
 }) {
   return (
-    <div role="group" aria-label={label} className="ledger-seg">
+    <div role="group" aria-label={label} className="concept-seg">
       {options.map((option) => (
         <button
           key={option}
@@ -54,16 +54,16 @@ function Segmented<T extends string>({
   )
 }
 
-function InkBar({ value, max }: { value: number; max: number }) {
+function Bar({ value, max }: { value: number; max: number }) {
   const width = Math.round((value / max) * 100)
   return (
-    <span className="ledger-bar" aria-hidden="true">
+    <span className="concept-bar" aria-hidden="true">
       <span style={{ width: `${width}%` }} />
     </span>
   )
 }
 
-export function LedgerDashboard() {
+export function ConceptDashboard() {
   const [zeitraum, setZeitraum] = useState<(typeof ZEITRAEUME)[number]>('Letzte 6 Monate')
   const [rangliste, setRangliste] = useState<(typeof RANGLISTEN)[number]>('Kunden')
   const umsatz = zeitraum === 'Ganzes Jahr' ? UMSATZ_JAHR : UMSATZ
@@ -72,10 +72,10 @@ export function LedgerDashboard() {
   const knapp = TOP_SELLER.filter((row) => row.kritisch).length
 
   return (
-    <div className="ledger-sheet">
-      <div className="ledger-title-row">
+    <div className="concept-page">
+      <div className="concept-title-row">
         <div>
-          <p className="ledger-kicker">Lagerbuch · Dashboard</p>
+          <p className="concept-kicker">Dashboard</p>
           <h1>
             <button type="button">
               Tagesübersicht
@@ -84,8 +84,8 @@ export function LedgerDashboard() {
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <p className="ledger-stamp">Stand heute · alle Beträge in Euro</p>
-          <div className="ledger-tools">
+          <p className="concept-meta">Stand heute · alle Beträge in Euro</p>
+          <div className="concept-tools">
             <button type="button" aria-label="Einstellungen">
               <Settings className="size-4" />
             </button>
@@ -96,40 +96,23 @@ export function LedgerDashboard() {
         </div>
       </div>
 
-      <section className="ledger-block">
-        <h2>Kennzahlen</h2>
-        <div className="ledger-scroll">
-          <table className="ledger-table">
-            <caption className="sr-only">Kennzahlen der Tagesübersicht</caption>
-            <thead>
-              <tr>
-                <th scope="col">Kennzahl</th>
-                <th scope="col" className="num">
-                  Wert
-                </th>
-                <th scope="col">Hinweis</th>
-              </tr>
-            </thead>
-            <tbody>
-              {KPIS.map((row) => (
-                <tr key={row.label}>
-                  <th scope="row">{row.label}</th>
-                  <td className="num">{row.value}</td>
-                  <td>{row.hint}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+      <dl className="concept-metrics">
+        {KPIS.map((row) => (
+          <div key={row.label} className="concept-metric">
+            <dt>{row.label}</dt>
+            <dd>{row.value}</dd>
+            <p>{row.hint}</p>
+          </div>
+        ))}
+      </dl>
 
-      <div className="ledger-grid ledger-grid-2">
-        <section className="ledger-block">
+      <div className="concept-grid concept-grid-2">
+        <section className="concept-block">
           <h2>Umsatzentwicklung</h2>
-          <p className="ledger-note">Umsatz der letzten {umsatz.length} Monate</p>
+          <p className="concept-note">Umsatz der letzten {umsatz.length} Monate</p>
           <Segmented label="Zeitraum" options={ZEITRAEUME} active={zeitraum} onChange={setZeitraum} />
-          <div className="ledger-scroll">
-            <table className="ledger-table">
+          <div className="concept-scroll">
+            <table className="concept-table">
               <caption className="sr-only">Monatlicher Umsatz</caption>
               <thead>
                 <tr>
@@ -146,7 +129,7 @@ export function LedgerDashboard() {
                     <th scope="row">{row.monat}</th>
                     <td className="num">{eurShort(row.umsatz)}</td>
                     <td>
-                      <InkBar value={row.umsatz} max={20000} />
+                      <Bar value={row.umsatz} max={20000} />
                     </td>
                   </tr>
                 ))}
@@ -162,13 +145,13 @@ export function LedgerDashboard() {
           </div>
         </section>
 
-        <section className="ledger-block">
+        <section className="concept-block">
           <h2>Bestand an Top-Sellern</h2>
-          <p className="ledger-note">
+          <p className="concept-note">
             {knapp} von {TOP_SELLER.length} Top-Sellern haben einen kritischen Lagerbestand
           </p>
-          <div className="ledger-scroll">
-            <table className="ledger-table">
+          <div className="concept-scroll">
+            <table className="concept-table">
               <caption className="sr-only">Lagerbestand der Top-Seller</caption>
               <thead>
                 <tr>
@@ -199,12 +182,12 @@ export function LedgerDashboard() {
         </section>
       </div>
 
-      <div className="ledger-grid ledger-grid-3">
-        <section className="ledger-block">
+      <div className="concept-grid concept-grid-3">
+        <section className="concept-block">
           <h2>Top 5 Kunden & Artikel</h2>
           <Segmented label="Rangliste" options={RANGLISTEN} active={rangliste} onChange={setRangliste} />
-          <div className="ledger-scroll">
-            <table className="ledger-table">
+          <div className="concept-scroll">
+            <table className="concept-table">
               <caption className="sr-only">Top 5 nach Umsatz</caption>
               <thead>
                 <tr>
@@ -230,10 +213,10 @@ export function LedgerDashboard() {
           </div>
         </section>
 
-        <section className="ledger-block">
+        <section className="concept-block">
           <h2>Lieferzeiten und Bestellungen</h2>
-          <div className="ledger-scroll">
-            <table className="ledger-table">
+          <div className="concept-scroll">
+            <table className="concept-table">
               <caption>Lieferzeiten im Durchschnitt · 3,2 Tage</caption>
               <thead>
                 <tr>
@@ -253,8 +236,8 @@ export function LedgerDashboard() {
               </tbody>
             </table>
           </div>
-          <div className="ledger-scroll">
-            <table className="ledger-table">
+          <div className="concept-scroll">
+            <table className="concept-table">
               <caption>Offene Bestellungen · {summe(OFFENE_BESTELLUNGEN)}</caption>
               <thead>
                 <tr>
@@ -276,10 +259,10 @@ export function LedgerDashboard() {
           </div>
         </section>
 
-        <section className="ledger-block">
+        <section className="concept-block">
           <h2>Support</h2>
-          <div className="ledger-scroll">
-            <table className="ledger-table">
+          <div className="concept-scroll">
+            <table className="concept-table">
               <caption>Supportfälle · {summe(SUPPORTFAELLE)} offen</caption>
               <thead>
                 <tr>
@@ -299,8 +282,8 @@ export function LedgerDashboard() {
               </tbody>
             </table>
           </div>
-          <div className="ledger-scroll">
-            <table className="ledger-table">
+          <div className="concept-scroll">
+            <table className="concept-table">
               <caption>Reklamationen · {summe(REKLAMATIONEN)} im letzten Monat</caption>
               <thead>
                 <tr>

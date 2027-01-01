@@ -30,7 +30,7 @@ function Th({ children, className, kebab = true }: { children?: React.ReactNode;
 
 export function Auftraege({ moduleLabel, mode = 'current' }: { moduleLabel: string; mode?: Mode }) {
   return (
-    <div className={cn('flex flex-col gap-5', mode === 'concept' && 'ledger-screen')}>
+    <div className={cn('flex flex-col gap-5', mode === 'concept' && 'concept-screen')}>
       <Crumb icon={LayoutGrid}>{moduleLabel} / Aufträge</Crumb>
 
       <div className="flex items-center justify-between gap-4">

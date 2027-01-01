@@ -84,7 +84,7 @@ function Group({ title, className, children }: { title: string; className?: stri
 
 export function ArtikelStammdaten({ mode = 'current' }: { mode?: Mode }) {
   return (
-    <div className={cn('flex flex-col gap-5', mode === 'concept' && 'ledger-screen')}>
+    <div className={cn('flex flex-col gap-5', mode === 'concept' && 'concept-screen')}>
       <Crumb icon={LayoutGrid}>Artikel</Crumb>
 
       {/* Title row */}
