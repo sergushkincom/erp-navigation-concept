@@ -1,4 +1,5 @@
 import { Check, ChevronDown, ChevronsUpDown, ImageIcon, LayoutGrid, Minus, Package, Plus, Search, X } from 'lucide-react'
+import type { Mode } from '@/lib/erp/modules'
 import { cn } from '@/lib/utils'
 import { Card, Crumb, HeaderActions, IconBox, Pill, Toggle } from './primitives'
 
@@ -81,9 +82,9 @@ function Group({ title, className, children }: { title: string; className?: stri
   )
 }
 
-export function ArtikelStammdaten() {
+export function ArtikelStammdaten({ mode = 'current' }: { mode?: Mode }) {
   return (
-    <div className="flex flex-col gap-5">
+    <div className={cn('flex flex-col gap-5', mode === 'concept' && 'concept-screen')}>
       <Crumb icon={LayoutGrid}>Artikel</Crumb>
 
       {/* Title row */}
