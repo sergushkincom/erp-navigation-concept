@@ -1,6 +1,10 @@
 import { CalendarDays, LayoutGrid, List, MoreVertical, Search, SlidersHorizontal, X } from 'lucide-react'
-import { ARTIKEL, eur } from '@/lib/erp/mock-data'
+import type { Mode } from '@/lib/erp/modules'
+import { ARTIKEL, TOP_SELLER, eur } from '@/lib/erp/mock-data'
+import { cn } from '@/lib/utils'
 import { Card, Crumb, FakeCheckbox, FakeSelect, HeaderActions, IconBox, Pill, td, th } from './primitives'
+
+const KNAPP = new Set(TOP_SELLER.filter((row) => row.kritisch).map((row) => row.name))
 
 function Th({ children, className, kebab = true }: { children?: React.ReactNode; className?: string; kebab?: boolean }) {
   return (
@@ -13,9 +17,10 @@ function Th({ children, className, kebab = true }: { children?: React.ReactNode;
   )
 }
 
-export function ArtikelListe({ title }: { title: string }) {
+export function ArtikelListe({ title, mode = 'current' }: { title: string; mode?: Mode }) {
+  const ledger = mode === 'concept'
   return (
-    <div className="flex flex-col gap-5">
+    <div className={cn('flex flex-col gap-5', ledger && 'ledger-screen')}>
       <Crumb icon={LayoutGrid}>Artikelübersicht</Crumb>
 
       {/* Title row */}
@@ -93,7 +98,10 @@ export function ArtikelListe({ title }: { title: string }) {
                 </td>
                 <td className={td}>{a.name}</td>
                 <td className={`${td} tabular-nums`}>{eur(a.preisNetto)}</td>
-                <td className={`${td} tabular-nums`}>{a.bestand}</td>
+                <td className={cn(`${td} tabular-nums`, ledger && KNAPP.has(a.name) && 'ledger-shortage')}>
+                  {a.bestand}
+                  {ledger && KNAPP.has(a.name) ? ' · knapp' : ''}
+                </td>
                 <td className={td}>
                   <FakeCheckbox label={`${a.name} aktiv`} />
                 </td>

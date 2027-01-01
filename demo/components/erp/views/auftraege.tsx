@@ -1,5 +1,7 @@
 import { CalendarDays, LayoutGrid, MoreVertical, Plus, Search, ShoppingCart, SlidersHorizontal } from 'lucide-react'
+import type { Mode } from '@/lib/erp/modules'
 import { AUFTRAEGE, eur, type Bezahlstatus, type Versandstatus } from '@/lib/erp/mock-data'
+import { cn } from '@/lib/utils'
 import { Card, Crumb, FakeCheckbox, FakeSelect, HeaderActions, IconBox, Pill, td, th } from './primitives'
 
 const BEZAHL_TONE: Record<Bezahlstatus, 'success' | 'warning' | 'danger'> = {
@@ -26,9 +28,9 @@ function Th({ children, className, kebab = true }: { children?: React.ReactNode;
   )
 }
 
-export function Auftraege({ moduleLabel }: { moduleLabel: string }) {
+export function Auftraege({ moduleLabel, mode = 'current' }: { moduleLabel: string; mode?: Mode }) {
   return (
-    <div className="flex flex-col gap-5">
+    <div className={cn('flex flex-col gap-5', mode === 'concept' && 'ledger-screen')}>
       <Crumb icon={LayoutGrid}>{moduleLabel} / Aufträge</Crumb>
 
       <div className="flex items-center justify-between gap-4">
