@@ -455,3 +455,7 @@ identical.
 | 10 | Collapsed, the sidebar shows about 14 icons; expanded, it lists 4 modules. Sub-items are unreachable when collapsed. | Collapsed and expanded are two different menus, not two widths of one structure. | Slows down |
 | 11 | Breadcrumbs appear in some modules but not in the item detail view. *(Partly assumed: those views hold example content.)* | No habit can form when the way up exists on some screens and not on others. | Slows down |
 | 12 | Counted the navigation layers visible at once: browser tabs, top bar, sidebar, tab bar, inner sidebar, content tabs. Six, three of them tab-like. | Not a finding in itself: it's the cause of the rest. The more layers, the harder they are to keep in sync. | **Blocks work** |
+
+## License
+
+MIT. See [LICENSE](LICENSE).
