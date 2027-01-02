@@ -85,3 +85,9 @@ jobs:
             echo "$nested"
             exit 1
           fi
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Browser tests
+        run: pnpm test:e2e
