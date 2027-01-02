@@ -9,13 +9,11 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "node scripts/serve-out.mjs",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test lib/erp/navigation.test.ts lib/erp/tab-slots.test.ts lib/erp/command-palette.test.ts lib/erp/shortcuts.test.ts lib/erp/dashboard-data.test.ts"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
-    "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.90.0",
     "motion": "^15.0.2",
